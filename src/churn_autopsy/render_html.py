@@ -13,6 +13,8 @@ from churn_autopsy import theme as T
 from churn_autopsy.fmt import esc, finding, long_date, money, pct, short_date, tenure_text, verdict_label
 from churn_autopsy.render_svg import FAMILY_LOCKUP, register_number
 
+from .presentation import enhance_report
+
 CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:"
 
 
@@ -351,6 +353,7 @@ def lockup_html(note: str) -> str:
     )
 
 
+@enhance_report
 def render_html(report: dict, include_certificates: bool = True) -> str:
     s = report["summary"]
     t = s["totals"]
