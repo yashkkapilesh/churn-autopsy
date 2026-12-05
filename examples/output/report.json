@@ -1,0 +1,3392 @@
+{
+  "schema": "churn-autopsy/report@1",
+  "tool": {
+    "name": "churn-autopsy",
+    "version": "0.1.0"
+  },
+  "generated_on": "2026-12-05",
+  "source": "plotline-churn.csv",
+  "settings": {
+    "anonymized": true,
+    "redacted": true,
+    "taxonomy": "churn-autopsy default taxonomy",
+    "column_mapping": {
+      "plan": [
+        "plan"
+      ],
+      "mrr": [
+        "mrr"
+      ],
+      "signup_date": [
+        "signup_date"
+      ],
+      "cancel_date": [
+        "cancel_date"
+      ],
+      "last_login": [
+        "last_login"
+      ],
+      "account_id": [
+        "customer_id"
+      ],
+      "account_name": [
+        "company"
+      ],
+      "exit_survey": [
+        "exit_reason"
+      ],
+      "tickets": [
+        "recent_tickets"
+      ],
+      "csm_notes": [
+        "csm_notes"
+      ],
+      "usage": [
+        "logins_30d"
+      ]
+    }
+  },
+  "taxonomy": [
+    {
+      "id": "pricing",
+      "label": "Pricing / too expensive",
+      "preventable": "possibly",
+      "certificate_cause": "Acute sticker shock"
+    },
+    {
+      "id": "missing_feature",
+      "label": "Missing feature",
+      "preventable": "preventable",
+      "certificate_cause": "Chronic roadmap deficiency"
+    },
+    {
+      "id": "bugs",
+      "label": "Bugs / reliability",
+      "preventable": "preventable",
+      "certificate_cause": "Repeated blunt-force outages"
+    },
+    {
+      "id": "onboarding",
+      "label": "Poor onboarding / never activated",
+      "preventable": "preventable",
+      "certificate_cause": "Failure to thrive"
+    },
+    {
+      "id": "competitor",
+      "label": "Switched to competitor",
+      "preventable": "possibly",
+      "certificate_cause": "Eloped with a competitor"
+    },
+    {
+      "id": "budget",
+      "label": "Budget cuts / business closed",
+      "preventable": "not_preventable",
+      "certificate_cause": "Death by spreadsheet of austerity"
+    },
+    {
+      "id": "champion_left",
+      "label": "Champion left / reorg",
+      "preventable": "possibly",
+      "certificate_cause": "Loss of a vital champion"
+    },
+    {
+      "id": "support",
+      "label": "Support quality",
+      "preventable": "preventable",
+      "certificate_cause": "Prolonged exposure to hold music"
+    },
+    {
+      "id": "project_ended",
+      "label": "Project ended / seasonal",
+      "preventable": "not_preventable",
+      "certificate_cause": "Natural causes (mission accomplished)"
+    },
+    {
+      "id": "low_usage",
+      "label": "Low usage / no longer needed",
+      "preventable": "possibly",
+      "certificate_cause": "Slow fade from disuse"
+    },
+    {
+      "id": "unknown",
+      "label": "Unknown",
+      "preventable": "unknown",
+      "certificate_cause": "Undetermined (pending further enquiries)"
+    }
+  ],
+  "summary": {
+    "totals": {
+      "accounts": 40,
+      "mrr": 28610.0,
+      "arr": 343320.0,
+      "avg_mrr": 715.25,
+      "avg_tenure_months": 21.9,
+      "unknown_count": 1,
+      "unknown_share": 0.025,
+      "preventable_share_mrr": 0.882,
+      "stated_vs_inferred_mismatches": 1,
+      "headline_cause": "competitor",
+      "headline_label": "Switched to competitor"
+    },
+    "by_cause": [
+      {
+        "id": "competitor",
+        "label": "Switched to competitor",
+        "certificate_cause": "Eloped with a competitor",
+        "preventable": "possibly",
+        "count": 6,
+        "mrr": 6898.0,
+        "share_count": 0.15,
+        "share_mrr": 0.2411,
+        "contributing_count": 0,
+        "avg_confidence": 0.725,
+        "quotes": [
+          {
+            "label": "Account #A212",
+            "field": "exit survey",
+            "text": "We switched to PlanHive because it includes portfolio dashboards out of the box."
+          },
+          {
+            "label": "Account #1E56",
+            "field": "exit survey",
+            "text": "We moved to PlanHive."
+          },
+          {
+            "label": "Account #19D9",
+            "field": "exit survey",
+            "text": "We went with TaskForge since it's already included in our Microsoft-style suite licence."
+          }
+        ],
+        "actions": [
+          "Rank competitors by lost MRR and build a one-page battlecard for the top one.",
+          "Ask win/loss questions in the cancel flow: what did they get there that they lacked here?",
+          "Check whether competitor losses cluster in one plan or segment."
+        ],
+        "competitors": {
+          "PlanHive": 2,
+          "TaskForge": 1,
+          "Gantry": 1,
+          "Kanbanana": 1
+        }
+      },
+      {
+        "id": "champion_left",
+        "label": "Champion left / reorg",
+        "certificate_cause": "Loss of a vital champion",
+        "preventable": "possibly",
+        "count": 3,
+        "mrr": 5549.0,
+        "share_count": 0.075,
+        "share_mrr": 0.194,
+        "contributing_count": 0,
+        "avg_confidence": 0.743,
+        "quotes": [
+          {
+            "label": "Account #CC9A",
+            "field": "exit survey",
+            "text": "Our parent company was acquired and the new leadership is consolidating on the corporate tool."
+          },
+          {
+            "label": "Account #8859",
+            "field": "exit survey",
+            "text": "After the reorg, the new VP of Operations chose a different tool her old team used."
+          },
+          {
+            "label": "Account #A239",
+            "field": "exit survey",
+            "text": "Our champion [name] left the company and nobody else knew how it worked."
+          }
+        ],
+        "actions": [
+          "Require at least two engaged contacts per account above a revenue threshold.",
+          "Watch for admin/owner changes and trigger a re-onboarding play within a week.",
+          "Give champions an exportable 'value report' so a successor inherits the story, not just the bill."
+        ],
+        "competitors": {}
+      },
+      {
+        "id": "bugs",
+        "label": "Bugs / reliability",
+        "certificate_cause": "Repeated blunt-force outages",
+        "preventable": "preventable",
+        "count": 3,
+        "mrr": 3950.0,
+        "share_count": 0.075,
+        "share_mrr": 0.1381,
+        "contributing_count": 1,
+        "avg_confidence": 0.669,
+        "quotes": [
+          {
+            "label": "Account #BACE",
+            "field": "exit survey",
+            "text": "The renewal price increase was too much and the API rate limits kept breaking our sync."
+          },
+          {
+            "label": "Account #AA2B",
+            "field": "exit survey",
+            "text": "The Gantt view kept crashing on large projects and we lost data twice."
+          },
+          {
+            "label": "Account #10E8",
+            "field": "exit survey",
+            "text": "Frequent outages in August hit us during a client audit."
+          }
+        ],
+        "actions": [
+          "Cross-reference these accounts with incident and error logs in the 90 days before cancel.",
+          "Make reliability a named goal with an owner; publish a status page if you do not have one.",
+          "Proactively reach out to accounts hit by an incident, before the renewal conversation."
+        ],
+        "competitors": {}
+      },
+      {
+        "id": "missing_feature",
+        "label": "Missing feature",
+        "certificate_cause": "Chronic roadmap deficiency",
+        "preventable": "preventable",
+        "count": 5,
+        "mrr": 2768.0,
+        "share_count": 0.125,
+        "share_mrr": 0.0967,
+        "contributing_count": 1,
+        "avg_confidence": 0.707,
+        "quotes": [
+          {
+            "label": "Account #FCC9",
+            "field": "exit survey",
+            "text": "No SSO."
+          },
+          {
+            "label": "Account #FCC9",
+            "field": "exit survey",
+            "text": "Our new security policy requires it and it's not on the roadmap."
+          },
+          {
+            "label": "Account #9330",
+            "field": "exit survey",
+            "text": "Wish it had better reporting too."
+          }
+        ],
+        "actions": [
+          "Tag the exact missing capabilities from the evidence and rank them by lost MRR.",
+          "Share the ranked list with product; feed it into the next roadmap review.",
+          "Publish workarounds or integrations for the top gap so CSMs have something to offer."
+        ],
+        "competitors": {}
+      },
+      {
+        "id": "project_ended",
+        "label": "Project ended / seasonal",
+        "certificate_cause": "Natural causes (mission accomplished)",
+        "preventable": "not_preventable",
+        "count": 4,
+        "mrr": 2389.0,
+        "share_count": 0.1,
+        "share_mrr": 0.0835,
+        "contributing_count": 0,
+        "avg_confidence": 0.653,
+        "quotes": [
+          {
+            "label": "Account #D484",
+            "field": "exit survey",
+            "text": "The project ended."
+          },
+          {
+            "label": "Account #0AD8",
+            "field": "exit survey",
+            "text": "Client engagement ended so we don't need it anymore."
+          },
+          {
+            "label": "Account #EC9F",
+            "field": "exit survey",
+            "text": "School year is over and we only needed it for the curriculum rollout project."
+          }
+        ],
+        "actions": [
+          "Offer a cheap 'archive' or pause plan so finished projects keep their data with you.",
+          "Tag seasonal accounts and schedule a reactivation touch before their next season.",
+          "Separate these from 'real' churn in board metrics; they are expected exits."
+        ],
+        "competitors": {}
+      },
+      {
+        "id": "support",
+        "label": "Support quality",
+        "certificate_cause": "Prolonged exposure to hold music",
+        "preventable": "preventable",
+        "count": 2,
+        "mrr": 2149.0,
+        "share_count": 0.05,
+        "share_mrr": 0.0751,
+        "contributing_count": 1,
+        "avg_confidence": 0.867,
+        "quotes": [
+          {
+            "label": "Account #82A3",
+            "field": "exit survey",
+            "text": "Support was slow to respond and our tickets stayed unresolved for weeks."
+          },
+          {
+            "label": "Account #CD4D",
+            "field": "exit survey",
+            "text": "Terrible support experience."
+          },
+          {
+            "label": "Account #CD4D",
+            "field": "exit survey",
+            "text": "Waited 9 days for a reply about a billing error."
+          }
+        ],
+        "actions": [
+          "Pull first-response and resolution times for these accounts' last tickets.",
+          "Set an escalation rule for paying accounts with 2+ open tickets older than 3 days.",
+          "Review the evidence quotes with the support lead; they are training material."
+        ],
+        "competitors": {}
+      },
+      {
+        "id": "pricing",
+        "label": "Pricing / too expensive",
+        "certificate_cause": "Acute sticker shock",
+        "preventable": "possibly",
+        "count": 2,
+        "mrr": 2130.0,
+        "share_count": 0.05,
+        "share_mrr": 0.0744,
+        "contributing_count": 2,
+        "avg_confidence": 0.639,
+        "quotes": [
+          {
+            "label": "Account #8C35",
+            "field": "exit survey",
+            "text": "Honestly the renewal price jumped 30% and we couldn't justify the cost to finance."
+          },
+          {
+            "label": "Account #7CBD",
+            "field": "exit survey",
+            "text": "Too expensive for what we use now."
+          },
+          {
+            "label": "Account #7CBD",
+            "field": "exit survey",
+            "text": "Per seat pricing doesn't fit a team that's shrinking."
+          }
+        ],
+        "actions": [
+          "Audit the plans these accounts were on: is there a cliff between tiers?",
+          "Offer a downgrade or pause path in the cancel flow before the exit door.",
+          "Check whether 'too expensive' co-occurs with low usage; that is usually a value gap, not a price problem."
+        ],
+        "competitors": {}
+      },
+      {
+        "id": "low_usage",
+        "label": "Low usage / no longer needed",
+        "certificate_cause": "Slow fade from disuse",
+        "preventable": "possibly",
+        "count": 4,
+        "mrr": 1367.0,
+        "share_count": 0.1,
+        "share_mrr": 0.0478,
+        "contributing_count": 1,
+        "avg_confidence": 0.567,
+        "quotes": [
+          {
+            "label": "Account #B67A",
+            "field": "exit survey",
+            "text": "We just weren't using it anymore."
+          },
+          {
+            "label": "Account #B3BD",
+            "field": "exit survey",
+            "text": "Not using it enough to justify it."
+          },
+          {
+            "label": "Account #B67A",
+            "field": "exit survey",
+            "text": "Priorities changed after the spring."
+          }
+        ],
+        "actions": [
+          "Build a usage-drop alert (for example, 50% fewer weekly actives over 4 weeks) routed to the account owner.",
+          "Send a 'what you got this quarter' value recap before renewal.",
+          "Interview two of these accounts: did the need disappear, or did the product stop meeting it?"
+        ],
+        "competitors": {}
+      },
+      {
+        "id": "budget",
+        "label": "Budget cuts / business closed",
+        "certificate_cause": "Death by spreadsheet of austerity",
+        "preventable": "not_preventable",
+        "count": 4,
+        "mrr": 807.0,
+        "share_count": 0.1,
+        "share_mrr": 0.0282,
+        "contributing_count": 2,
+        "avg_confidence": 0.619,
+        "quotes": [
+          {
+            "label": "Account #BF77",
+            "field": "exit survey",
+            "text": "Cost-cutting across the group after a rough tourist season."
+          },
+          {
+            "label": "Account #527E",
+            "field": "exit survey",
+            "text": "Budget cuts."
+          },
+          {
+            "label": "Account #C622",
+            "field": "exit survey",
+            "text": "We're closing the business at the end of the month."
+          }
+        ],
+        "actions": [
+          "Offer a pause or a lighter plan so they can come back when budgets return.",
+          "Flag these accounts for a win-back campaign in 6-9 months.",
+          "Check whether budget losses concentrate in one industry or company size; adjust targeting."
+        ],
+        "competitors": {}
+      },
+      {
+        "id": "onboarding",
+        "label": "Poor onboarding / never activated",
+        "certificate_cause": "Failure to thrive",
+        "preventable": "preventable",
+        "count": 6,
+        "mrr": 424.0,
+        "share_count": 0.15,
+        "share_mrr": 0.0148,
+        "contributing_count": 0,
+        "avg_confidence": 0.791,
+        "quotes": [
+          {
+            "label": "Account #997C",
+            "field": "exit survey",
+            "text": "Onboarding was confusing and the team never adopted it."
+          },
+          {
+            "label": "Account #997C",
+            "field": "exit survey",
+            "text": "Steep learning curve for non-technical folks."
+          },
+          {
+            "label": "Account #24FB",
+            "field": "exit survey",
+            "text": "Signed up and never really got started."
+          }
+        ],
+        "actions": [
+          "Define the activation milestone and alert a human when a new account misses it by day 14.",
+          "Review the first-run experience with three of these accounts' admins if they will talk to you.",
+          "Add a guided setup or template for the most common use case in this segment."
+        ],
+        "competitors": {}
+      },
+      {
+        "id": "unknown",
+        "label": "Unknown",
+        "certificate_cause": "Undetermined (pending further enquiries)",
+        "preventable": "unknown",
+        "count": 1,
+        "mrr": 179.0,
+        "share_count": 0.025,
+        "share_mrr": 0.0063,
+        "contributing_count": 0,
+        "avg_confidence": 0.0,
+        "quotes": [],
+        "actions": [
+          "Make the cancel-flow reason field required, with a short free-text box.",
+          "Have a human call or email the highest-MRR unknowns within a week of cancellation.",
+          "Optionally run --llm on unknowns for a labelled second opinion."
+        ],
+        "competitors": {}
+      }
+    ],
+    "by_plan": [
+      {
+        "name": "Enterprise",
+        "count": 7,
+        "mrr": 15800.0,
+        "top_cause": "competitor",
+        "causes": {
+          "competitor": 3,
+          "champion_left": 2,
+          "bugs": 1,
+          "support": 1
+        }
+      },
+      {
+        "name": "Business",
+        "count": 13,
+        "mrr": 10090.0,
+        "top_cause": "missing_feature",
+        "causes": {
+          "missing_feature": 3,
+          "project_ended": 3,
+          "pricing": 2,
+          "bugs": 2,
+          "competitor": 1,
+          "budget": 1,
+          "low_usage": 1
+        }
+      },
+      {
+        "name": "Team",
+        "count": 12,
+        "mrr": 2368.0,
+        "top_cause": "low_usage",
+        "causes": {
+          "low_usage": 3,
+          "missing_feature": 2,
+          "competitor": 2,
+          "onboarding": 1,
+          "champion_left": 1,
+          "support": 1,
+          "project_ended": 1,
+          "unknown": 1
+        }
+      },
+      {
+        "name": "Starter",
+        "count": 8,
+        "mrr": 352.0,
+        "top_cause": "onboarding",
+        "causes": {
+          "onboarding": 5,
+          "budget": 3
+        }
+      }
+    ],
+    "by_tenure": [
+      {
+        "name": "0-3 mo",
+        "count": 2,
+        "mrr": 98.0,
+        "top_cause": "onboarding",
+        "causes": {
+          "onboarding": 2
+        }
+      },
+      {
+        "name": "3-6 mo",
+        "count": 3,
+        "mrr": 127.0,
+        "top_cause": "onboarding",
+        "causes": {
+          "onboarding": 3
+        }
+      },
+      {
+        "name": "6-12 mo",
+        "count": 3,
+        "mrr": 788.0,
+        "top_cause": "budget",
+        "causes": {
+          "budget": 1,
+          "project_ended": 1,
+          "low_usage": 1
+        }
+      },
+      {
+        "name": "12-24 mo",
+        "count": 15,
+        "mrr": 3898.0,
+        "top_cause": "competitor",
+        "causes": {
+          "competitor": 3,
+          "missing_feature": 2,
+          "bugs": 2,
+          "budget": 2,
+          "low_usage": 2,
+          "onboarding": 1,
+          "support": 1,
+          "project_ended": 1,
+          "unknown": 1
+        }
+      },
+      {
+        "name": "24+ mo",
+        "count": 17,
+        "mrr": 23699.0,
+        "top_cause": "missing_feature",
+        "causes": {
+          "missing_feature": 3,
+          "competitor": 3,
+          "champion_left": 3,
+          "pricing": 2,
+          "project_ended": 2,
+          "bugs": 1,
+          "budget": 1,
+          "support": 1,
+          "low_usage": 1
+        }
+      }
+    ],
+    "preventability": {
+      "preventable": {
+        "label": "Preventable",
+        "count": 16,
+        "mrr": 9291.0,
+        "share_mrr": 0.3247
+      },
+      "possibly": {
+        "label": "Possibly preventable",
+        "count": 15,
+        "mrr": 15944.0,
+        "share_mrr": 0.5573
+      },
+      "not_preventable": {
+        "label": "Not preventable",
+        "count": 8,
+        "mrr": 3196.0,
+        "share_mrr": 0.1117
+      },
+      "unknown": {
+        "label": "Unknown",
+        "count": 1,
+        "mrr": 179.0,
+        "share_mrr": 0.0063
+      }
+    },
+    "competitors": {
+      "PlanHive": {
+        "count": 2,
+        "mrr": 4200.0
+      },
+      "TaskForge": {
+        "count": 1,
+        "mrr": 1600.0
+      },
+      "Gantry": {
+        "count": 1,
+        "mrr": 199.0
+      },
+      "Kanbanana": {
+        "count": 1,
+        "mrr": 199.0
+      }
+    }
+  },
+  "accounts": [
+    {
+      "label": "Account #CC9A",
+      "account_id": null,
+      "account_name": null,
+      "row": 15,
+      "plan": "Enterprise",
+      "mrr": 3100.0,
+      "tenure_months": 52.0,
+      "tenure_band": "24+ mo",
+      "signup_date": "2022-08-01",
+      "cancel_date": "2026-11-30",
+      "last_login": "2026-11-28",
+      "primary_cause": "champion_left",
+      "primary_label": "Champion left / reorg",
+      "certificate_cause": "Loss of a vital champion",
+      "epitaph": "Their champion moved on, and took the only login that mattered.",
+      "contributing": [
+        "budget"
+      ],
+      "contributing_labels": [
+        "Budget cuts / business closed"
+      ],
+      "confidence": 0.68,
+      "confidence_label": "medium",
+      "preventable": "possibly",
+      "stated_cause": "champion_left",
+      "competitor": null,
+      "signals": [],
+      "notes": [],
+      "quote": "Our parent company was acquired and the new leadership is consolidating on the corporate tool.",
+      "scores": {
+        "competitor": 2.0,
+        "budget": 3.6,
+        "champion_left": 7.8
+      },
+      "evidence": [
+        {
+          "cause": "budget",
+          "field": "exit_survey",
+          "phrase": "acquired",
+          "weight": 2.0,
+          "snippet": "Our parent company was acquired and the new leadership is consolidating on the corporate tool.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "champion_left",
+          "field": "exit_survey",
+          "phrase": "new leadership",
+          "weight": 3.0,
+          "snippet": "Our parent company was acquired and the new leadership is consolidating on the corporate tool.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "competitor",
+          "field": "exit_survey",
+          "phrase": "consolidat*",
+          "weight": 2.0,
+          "snippet": "Our parent company was acquired and the new leadership is consolidating on the corporate tool.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "champion_left",
+          "field": "csm_notes",
+          "phrase": "reorg",
+          "weight": 2.4,
+          "snippet": "Reorg after acquisition.",
+          "negated": false,
+          "field_label": "CSM notes"
+        },
+        {
+          "cause": "budget",
+          "field": "csm_notes",
+          "phrase": "acquisition",
+          "weight": 1.6,
+          "snippet": "Reorg after acquisition.",
+          "negated": false,
+          "field_label": "CSM notes"
+        },
+        {
+          "cause": "champion_left",
+          "field": "csm_notes",
+          "phrase": "new cto",
+          "weight": 2.4,
+          "snippet": "New CTO [name] mandated one vendor.",
+          "negated": false,
+          "field_label": "CSM notes"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #BACE",
+      "account_id": null,
+      "account_name": null,
+      "row": 34,
+      "plan": "Enterprise",
+      "mrr": 2750.0,
+      "tenure_months": 45.3,
+      "tenure_band": "24+ mo",
+      "signup_date": "2023-01-20",
+      "cancel_date": "2026-10-31",
+      "last_login": "2026-10-30",
+      "primary_cause": "bugs",
+      "primary_label": "Bugs / reliability",
+      "certificate_cause": "Repeated blunt-force outages",
+      "epitaph": "Survived many outages. Just not the last one.",
+      "contributing": [
+        "pricing"
+      ],
+      "contributing_labels": [
+        "Pricing / too expensive"
+      ],
+      "confidence": 0.45,
+      "confidence_label": "medium",
+      "preventable": "preventable",
+      "stated_cause": "pricing",
+      "competitor": null,
+      "signals": [],
+      "notes": [
+        "Stated reason (pricing) differs from the inferred primary cause (bugs); treat the stated reason as a symptom and check the evidence."
+      ],
+      "quote": "The renewal price increase was too much and the API rate limits kept breaking our sync.",
+      "scores": {
+        "pricing": 3.8,
+        "missing_feature": 1.6,
+        "bugs": 4.8
+      },
+      "evidence": [
+        {
+          "cause": "pricing",
+          "field": "exit_survey",
+          "phrase": "price increase",
+          "weight": 3.0,
+          "snippet": "The renewal price increase was too much and the API rate limits kept breaking our sync.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "missing_feature",
+          "field": "exit_survey",
+          "phrase": "api",
+          "weight": 1.0,
+          "snippet": "The renewal price increase was too much and the API rate limits kept breaking our sync.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "bugs",
+          "field": "exit_survey",
+          "phrase": "kept breaking",
+          "weight": 3.0,
+          "snippet": "The renewal price increase was too much and the API rate limits kept breaking our sync.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "missing_feature",
+          "field": "tickets",
+          "phrase": "api",
+          "weight": 0.6,
+          "snippet": "API returns 429 errors during nightly sync",
+          "negated": false,
+          "field_label": "tickets"
+        },
+        {
+          "cause": "bugs",
+          "field": "tickets",
+          "phrase": "error*",
+          "weight": 0.6,
+          "snippet": "API returns 429 errors during nightly sync",
+          "negated": false,
+          "field_label": "tickets"
+        },
+        {
+          "cause": "bugs",
+          "field": "tickets",
+          "phrase": "sync fail*",
+          "weight": 1.2,
+          "snippet": "Sync failures again",
+          "negated": false,
+          "field_label": "tickets"
+        },
+        {
+          "cause": "pricing",
+          "field": "csm_notes",
+          "phrase": "pricing",
+          "weight": 0.8,
+          "snippet": "Pricing + reliability.",
+          "negated": false,
+          "field_label": "CSM notes"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #A212",
+      "account_id": null,
+      "account_name": null,
+      "row": 4,
+      "plan": "Enterprise",
+      "mrr": 2400.0,
+      "tenure_months": 41.0,
+      "tenure_band": "24+ mo",
+      "signup_date": "2023-06-01",
+      "cancel_date": "2026-10-31",
+      "last_login": "2026-10-20",
+      "primary_cause": "competitor",
+      "primary_label": "Switched to competitor",
+      "certificate_cause": "Eloped with a competitor",
+      "epitaph": "Left for PlanHive. We hope they are very happy together. (We're fine. Really.)",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.79,
+      "confidence_label": "high",
+      "preventable": "possibly",
+      "stated_cause": "competitor",
+      "competitor": "PlanHive",
+      "signals": [],
+      "notes": [],
+      "quote": "We switched to PlanHive because it includes portfolio dashboards out of the box.",
+      "scores": {
+        "missing_feature": 1.2,
+        "competitor": 7.6
+      },
+      "evidence": [
+        {
+          "cause": "competitor",
+          "field": "exit_survey",
+          "phrase": "switched to",
+          "weight": 3.0,
+          "snippet": "We switched to PlanHive because it includes portfolio dashboards out of the box.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "missing_feature",
+          "field": "tickets",
+          "phrase": "feature request*",
+          "weight": 1.2,
+          "snippet": "Feature request: cross-project portfolio view (3rd request this year).",
+          "negated": false,
+          "field_label": "tickets"
+        },
+        {
+          "cause": "competitor",
+          "field": "csm_notes",
+          "phrase": "bundled",
+          "weight": 1.6,
+          "snippet": "They bundled it with their BI suite.",
+          "negated": false,
+          "field_label": "CSM notes"
+        },
+        {
+          "cause": "competitor",
+          "field": "exit_survey",
+          "phrase": "competitor: PlanHive",
+          "weight": 3.0,
+          "snippet": "We switched to PlanHive because it includes portfolio dashboards out of the box.",
+          "negated": false,
+          "field_label": "exit survey"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #8859",
+      "account_id": null,
+      "account_name": null,
+      "row": 28,
+      "plan": "Enterprise",
+      "mrr": 2200.0,
+      "tenure_months": 38.0,
+      "tenure_band": "24+ mo",
+      "signup_date": "2023-09-15",
+      "cancel_date": "2026-11-15",
+      "last_login": "2026-11-14",
+      "primary_cause": "champion_left",
+      "primary_label": "Champion left / reorg",
+      "certificate_cause": "Loss of a vital champion",
+      "epitaph": "Their champion moved on, and took the only login that mattered.",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.835,
+      "confidence_label": "high",
+      "preventable": "possibly",
+      "stated_cause": "champion_left",
+      "competitor": null,
+      "signals": [],
+      "notes": [],
+      "quote": "After the reorg, the new VP of Operations chose a different tool her old team used.",
+      "scores": {
+        "competitor": 2.0,
+        "champion_left": 10.0
+      },
+      "evidence": [
+        {
+          "cause": "champion_left",
+          "field": "exit_survey",
+          "phrase": "reorg",
+          "weight": 3.0,
+          "snippet": "After the reorg, the new VP of Operations chose a different tool her old team used.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "champion_left",
+          "field": "exit_survey",
+          "phrase": "new vp",
+          "weight": 3.0,
+          "snippet": "After the reorg, the new VP of Operations chose a different tool her old team used.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "competitor",
+          "field": "exit_survey",
+          "phrase": "different tool",
+          "weight": 2.0,
+          "snippet": "After the reorg, the new VP of Operations chose a different tool her old team used.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "champion_left",
+          "field": "csm_notes",
+          "phrase": "champion",
+          "weight": 1.6,
+          "snippet": "Champion (Head of PMO) left during restructuring.",
+          "negated": false,
+          "field_label": "CSM notes"
+        },
+        {
+          "cause": "champion_left",
+          "field": "csm_notes",
+          "phrase": "restructur*",
+          "weight": 2.4,
+          "snippet": "Champion (Head of PMO) left during restructuring.",
+          "negated": false,
+          "field_label": "CSM notes"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #82A3",
+      "account_id": null,
+      "account_name": null,
+      "row": 11,
+      "plan": "Enterprise",
+      "mrr": 1950.0,
+      "tenure_months": 35.0,
+      "tenure_band": "24+ mo",
+      "signup_date": "2023-11-01",
+      "cancel_date": "2026-09-30",
+      "last_login": "2026-09-25",
+      "primary_cause": "support",
+      "primary_label": "Support quality",
+      "certificate_cause": "Prolonged exposure to hold music",
+      "epitaph": "Waited for a reply. Then stopped waiting.",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.926,
+      "confidence_label": "high",
+      "preventable": "preventable",
+      "stated_cause": "support",
+      "competitor": null,
+      "signals": [],
+      "notes": [],
+      "quote": "Support was slow to respond and our tickets stayed unresolved for weeks.",
+      "scores": {
+        "support": 10.4
+      },
+      "evidence": [
+        {
+          "cause": "support",
+          "field": "exit_survey",
+          "phrase": "support was slow",
+          "weight": 3.0,
+          "snippet": "Support was slow to respond and our tickets stayed unresolved for weeks.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "support",
+          "field": "exit_survey",
+          "phrase": "unresolved",
+          "weight": 2.0,
+          "snippet": "Support was slow to respond and our tickets stayed unresolved for weeks.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "support",
+          "field": "tickets",
+          "phrase": "no response",
+          "weight": 1.8,
+          "snippet": "No response on API rate limit issue",
+          "negated": false,
+          "field_label": "tickets"
+        },
+        {
+          "cause": "support",
+          "field": "tickets",
+          "phrase": "escalat*",
+          "weight": 1.2,
+          "snippet": "Escalation request",
+          "negated": false,
+          "field_label": "tickets"
+        },
+        {
+          "cause": "support",
+          "field": "csm_notes",
+          "phrase": "escalat*",
+          "weight": 1.6,
+          "snippet": "Account escalated to VP [name] in August.",
+          "negated": false,
+          "field_label": "CSM notes"
+        },
+        {
+          "cause": "support",
+          "field": "csm_notes",
+          "phrase": "support",
+          "weight": 0.8,
+          "snippet": "Account escalated to VP [name] in August.",
+          "negated": false,
+          "field_label": "CSM notes"
+        }
+      ],
+      "ignored_negated": [
+        {
+          "cause": "missing_feature",
+          "field": "tickets",
+          "phrase": "api",
+          "weight": 0.6,
+          "snippet": "No response on API rate limit issue",
+          "negated": true,
+          "field_label": "tickets"
+        }
+      ]
+    },
+    {
+      "label": "Account #1E56",
+      "account_id": null,
+      "account_name": null,
+      "row": 41,
+      "plan": "Enterprise",
+      "mrr": 1800.0,
+      "tenure_months": 41.9,
+      "tenure_band": "24+ mo",
+      "signup_date": "2023-05-05",
+      "cancel_date": "2026-10-31",
+      "last_login": "2026-10-29",
+      "primary_cause": "competitor",
+      "primary_label": "Switched to competitor",
+      "certificate_cause": "Eloped with a competitor",
+      "epitaph": "Left for PlanHive. We hope they are very happy together. (We're fine. Really.)",
+      "contributing": [
+        "bugs"
+      ],
+      "contributing_labels": [
+        "Bugs / reliability"
+      ],
+      "confidence": 0.597,
+      "confidence_label": "medium",
+      "preventable": "possibly",
+      "stated_cause": "competitor",
+      "competitor": "PlanHive",
+      "signals": [],
+      "notes": [],
+      "quote": "We moved to PlanHive.",
+      "scores": {
+        "bugs": 4.8,
+        "competitor": 7.4
+      },
+      "evidence": [
+        {
+          "cause": "bugs",
+          "field": "exit_survey",
+          "phrase": "downtime",
+          "weight": 3.0,
+          "snippet": "Downtime during our launch week was the last straw.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "competitor",
+          "field": "exit_survey",
+          "phrase": "moved to",
+          "weight": 2.0,
+          "snippet": "We moved to PlanHive.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "bugs",
+          "field": "tickets",
+          "phrase": "outage*",
+          "weight": 1.8,
+          "snippet": "Outage on Oct 3",
+          "negated": false,
+          "field_label": "tickets"
+        },
+        {
+          "cause": "competitor",
+          "field": "csm_notes",
+          "phrase": "competitor",
+          "weight": 2.4,
+          "snippet": "Reliability + competitor.",
+          "negated": false,
+          "field_label": "CSM notes"
+        },
+        {
+          "cause": "competitor",
+          "field": "exit_survey",
+          "phrase": "competitor: PlanHive",
+          "weight": 3.0,
+          "snippet": "We moved to PlanHive.",
+          "negated": false,
+          "field_label": "exit survey"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #19D9",
+      "account_id": null,
+      "account_name": null,
+      "row": 22,
+      "plan": "Enterprise",
+      "mrr": 1600.0,
+      "tenure_months": 42.0,
+      "tenure_band": "24+ mo",
+      "signup_date": "2023-03-01",
+      "cancel_date": "2026-08-31",
+      "last_login": "2026-08-30",
+      "primary_cause": "competitor",
+      "primary_label": "Switched to competitor",
+      "certificate_cause": "Eloped with a competitor",
+      "epitaph": "Left for TaskForge. We hope they are very happy together. (We're fine. Really.)",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.967,
+      "confidence_label": "high",
+      "preventable": "possibly",
+      "stated_cause": "competitor",
+      "competitor": "TaskForge",
+      "signals": [],
+      "notes": [],
+      "quote": "We went with TaskForge since it's already included in our Microsoft-style suite licence.",
+      "scores": {
+        "competitor": 13.6
+      },
+      "evidence": [
+        {
+          "cause": "competitor",
+          "field": "exit_survey",
+          "phrase": "went with",
+          "weight": 2.0,
+          "snippet": "We went with TaskForge since it's already included in our Microsoft-style suite licence.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "competitor",
+          "field": "exit_survey",
+          "phrase": "already included in",
+          "weight": 3.0,
+          "snippet": "We went with TaskForge since it's already included in our Microsoft-style suite licence.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "competitor",
+          "field": "csm_notes",
+          "phrase": "consolidat*",
+          "weight": 1.6,
+          "snippet": "Consolidation.",
+          "negated": false,
+          "field_label": "CSM notes"
+        },
+        {
+          "cause": "competitor",
+          "field": "csm_notes",
+          "phrase": "bundled",
+          "weight": 1.6,
+          "snippet": "Bundled competitor.",
+          "negated": false,
+          "field_label": "CSM notes"
+        },
+        {
+          "cause": "competitor",
+          "field": "csm_notes",
+          "phrase": "competitor",
+          "weight": 2.4,
+          "snippet": "Bundled competitor.",
+          "negated": false,
+          "field_label": "CSM notes"
+        },
+        {
+          "cause": "competitor",
+          "field": "exit_survey",
+          "phrase": "competitor: TaskForge",
+          "weight": 3.0,
+          "snippet": "We went with TaskForge since it's already included in our Microsoft-style suite licence.",
+          "negated": false,
+          "field_label": "exit survey"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #8C35",
+      "account_id": null,
+      "account_name": null,
+      "row": 2,
+      "plan": "Business",
+      "mrr": 1180.0,
+      "tenure_months": 31.6,
+      "tenure_band": "24+ mo",
+      "signup_date": "2024-02-12",
+      "cancel_date": "2026-09-30",
+      "last_login": "2026-09-28",
+      "primary_cause": "pricing",
+      "primary_label": "Pricing / too expensive",
+      "certificate_cause": "Acute sticker shock",
+      "epitaph": "Loved the product. Did not love the invoice.",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.72,
+      "confidence_label": "high",
+      "preventable": "possibly",
+      "stated_cause": "pricing",
+      "competitor": null,
+      "signals": [],
+      "notes": [],
+      "quote": "Honestly the renewal price jumped 30% and we couldn't justify the cost to finance.",
+      "scores": {
+        "pricing": 6.6,
+        "champion_left": 1.6
+      },
+      "evidence": [
+        {
+          "cause": "pricing",
+          "field": "exit_survey",
+          "phrase": "renewal price",
+          "weight": 2.0,
+          "snippet": "Honestly the renewal price jumped 30% and we couldn't justify the cost to finance.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "pricing",
+          "field": "exit_survey",
+          "phrase": "couldn't justify the cost",
+          "weight": 3.0,
+          "snippet": "Honestly the renewal price jumped 30% and we couldn't justify the cost to finance.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "champion_left",
+          "field": "csm_notes",
+          "phrase": "champion",
+          "weight": 1.6,
+          "snippet": "Champion (ops lead) loved the product.",
+          "negated": false,
+          "field_label": "CSM notes"
+        },
+        {
+          "cause": "pricing",
+          "field": "csm_notes",
+          "phrase": "renewal price",
+          "weight": 1.6,
+          "snippet": "Procurement pushed back hard on renewal price.",
+          "negated": false,
+          "field_label": "CSM notes"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #D484",
+      "account_id": null,
+      "account_name": null,
+      "row": 17,
+      "plan": "Business",
+      "mrr": 1050.0,
+      "tenure_months": 24.0,
+      "tenure_band": "24+ mo",
+      "signup_date": "2024-10-10",
+      "cancel_date": "2026-10-09",
+      "last_login": "2026-10-01",
+      "primary_cause": "project_ended",
+      "primary_label": "Project ended / seasonal",
+      "certificate_cause": "Natural causes (mission accomplished)",
+      "epitaph": "Job done. A rare and peaceful passing.",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.741,
+      "confidence_label": "high",
+      "preventable": "not_preventable",
+      "stated_cause": "project_ended",
+      "competitor": null,
+      "signals": [],
+      "notes": [],
+      "quote": "The project ended.",
+      "scores": {
+        "project_ended": 5.4
+      },
+      "evidence": [
+        {
+          "cause": "project_ended",
+          "field": "exit_survey",
+          "phrase": "project ended",
+          "weight": 3.0,
+          "snippet": "The project ended.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "project_ended",
+          "field": "csm_notes",
+          "phrase": "project complete*",
+          "weight": 2.4,
+          "snippet": "Great customer; research project completed.",
+          "negated": false,
+          "field_label": "CSM notes"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #7CBD",
+      "account_id": null,
+      "account_name": null,
+      "row": 25,
+      "plan": "Business",
+      "mrr": 950.0,
+      "tenure_months": 31.6,
+      "tenure_band": "24+ mo",
+      "signup_date": "2024-03-03",
+      "cancel_date": "2026-10-20",
+      "last_login": "2026-10-18",
+      "primary_cause": "pricing",
+      "primary_label": "Pricing / too expensive",
+      "certificate_cause": "Acute sticker shock",
+      "epitaph": "Loved the product. Did not love the invoice.",
+      "contributing": [
+        "budget"
+      ],
+      "contributing_labels": [
+        "Budget cuts / business closed"
+      ],
+      "confidence": 0.559,
+      "confidence_label": "medium",
+      "preventable": "possibly",
+      "stated_cause": "pricing",
+      "competitor": null,
+      "signals": [],
+      "notes": [],
+      "quote": "Too expensive for what we use now.",
+      "scores": {
+        "pricing": 5.0,
+        "budget": 2.4
+      },
+      "evidence": [
+        {
+          "cause": "pricing",
+          "field": "exit_survey",
+          "phrase": "too expensive",
+          "weight": 3.0,
+          "snippet": "Too expensive for what we use now.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "pricing",
+          "field": "exit_survey",
+          "phrase": "per seat pricing",
+          "weight": 2.0,
+          "snippet": "Per seat pricing doesn't fit a team that's shrinking.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "budget",
+          "field": "csm_notes",
+          "phrase": "layoff*",
+          "weight": 2.4,
+          "snippet": "Layoffs reduced team from 40 to 12.",
+          "negated": false,
+          "field_label": "CSM notes"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #71F8",
+      "account_id": null,
+      "account_name": null,
+      "row": 13,
+      "plan": "Business",
+      "mrr": 890.0,
+      "tenure_months": 33.0,
+      "tenure_band": "24+ mo",
+      "signup_date": "2024-01-15",
+      "cancel_date": "2026-10-15",
+      "last_login": "2026-10-14",
+      "primary_cause": "missing_feature",
+      "primary_label": "Missing feature",
+      "certificate_cause": "Chronic roadmap deficiency",
+      "epitaph": "Waited patiently for the roadmap. The roadmap was also waiting.",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.777,
+      "confidence_label": "high",
+      "preventable": "preventable",
+      "stated_cause": "missing_feature",
+      "competitor": null,
+      "signals": [],
+      "notes": [],
+      "quote": "The missing Salesforce integration was a deal breaker for our sales ops team.",
+      "scores": {
+        "missing_feature": 6.0
+      },
+      "evidence": [
+        {
+          "cause": "missing_feature",
+          "field": "exit_survey",
+          "phrase": "missing",
+          "weight": 2.0,
+          "snippet": "The missing Salesforce integration was a deal breaker for our sales ops team.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "missing_feature",
+          "field": "exit_survey",
+          "phrase": "integrat*",
+          "weight": 1.0,
+          "snippet": "The missing Salesforce integration was a deal breaker for our sales ops team.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "missing_feature",
+          "field": "exit_survey",
+          "phrase": "deal breaker",
+          "weight": 1.0,
+          "snippet": "The missing Salesforce integration was a deal breaker for our sales ops team.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "missing_feature",
+          "field": "tickets",
+          "phrase": "integration with",
+          "weight": 1.2,
+          "snippet": "Integration with Salesforce - any ETA?",
+          "negated": false,
+          "field_label": "tickets"
+        },
+        {
+          "cause": "missing_feature",
+          "field": "csm_notes",
+          "phrase": "integrat*",
+          "weight": 0.8,
+          "snippet": "Asked about Salesforce integration in QBR twice.",
+          "negated": false,
+          "field_label": "CSM notes"
+        }
+      ],
+      "ignored_negated": [
+        {
+          "cause": "pricing",
+          "field": "exit_survey",
+          "phrase": "price",
+          "weight": 1.0,
+          "snippet": "Price was not the issue.",
+          "negated": true,
+          "field_label": "exit survey"
+        }
+      ]
+    },
+    {
+      "label": "Account #D11E",
+      "account_id": null,
+      "account_name": null,
+      "row": 32,
+      "plan": "Business",
+      "mrr": 820.0,
+      "tenure_months": 27.0,
+      "tenure_band": "24+ mo",
+      "signup_date": "2024-05-05",
+      "cancel_date": "2026-08-04",
+      "last_login": "2026-06-01",
+      "primary_cause": "low_usage",
+      "primary_label": "Low usage / no longer needed",
+      "certificate_cause": "Slow fade from disuse",
+      "epitaph": "Faded quietly, one unopened dashboard at a time.",
+      "contributing": [
+        "support"
+      ],
+      "contributing_labels": [
+        "Support quality"
+      ],
+      "confidence": 0.264,
+      "confidence_label": "low",
+      "preventable": "possibly",
+      "stated_cause": null,
+      "competitor": null,
+      "signals": [
+        "No login for 64 days before cancelling"
+      ],
+      "notes": [],
+      "quote": "",
+      "scores": {
+        "support": 2.4,
+        "low_usage": 2.5
+      },
+      "evidence": [
+        {
+          "cause": "support",
+          "field": "csm_notes",
+          "phrase": "no response",
+          "weight": 2.4,
+          "snippet": "No response to renewal outreach.",
+          "negated": false,
+          "field_label": "CSM notes"
+        },
+        {
+          "cause": "low_usage",
+          "field": "usage",
+          "phrase": "usage signal",
+          "weight": 2.5,
+          "snippet": "No login for 64 days before cancelling",
+          "negated": false,
+          "field_label": "usage data"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #D543",
+      "account_id": null,
+      "account_name": null,
+      "row": 29,
+      "plan": "Business",
+      "mrr": 760.0,
+      "tenure_months": 28.0,
+      "tenure_band": "24+ mo",
+      "signup_date": "2024-07-01",
+      "cancel_date": "2026-10-31",
+      "last_login": "2026-10-29",
+      "primary_cause": "missing_feature",
+      "primary_label": "Missing feature",
+      "certificate_cause": "Chronic roadmap deficiency",
+      "epitaph": "Waited patiently for the roadmap. The roadmap was also waiting.",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.478,
+      "confidence_label": "medium",
+      "preventable": "preventable",
+      "stated_cause": "missing_feature",
+      "competitor": null,
+      "signals": [],
+      "notes": [],
+      "quote": "Lacks proper audit logs and permission controls that compliance needs.",
+      "scores": {
+        "missing_feature": 2.6
+      },
+      "evidence": [
+        {
+          "cause": "missing_feature",
+          "field": "exit_survey",
+          "phrase": "lacks",
+          "weight": 2.0,
+          "snippet": "Lacks proper audit logs and permission controls that compliance needs.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "missing_feature",
+          "field": "tickets",
+          "phrase": "export",
+          "weight": 0.6,
+          "snippet": "Audit log export?",
+          "negated": false,
+          "field_label": "tickets"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #FCC9",
+      "account_id": null,
+      "account_name": null,
+      "row": 7,
+      "plan": "Business",
+      "mrr": 720.0,
+      "tenure_months": 25.0,
+      "tenure_band": "24+ mo",
+      "signup_date": "2024-09-01",
+      "cancel_date": "2026-10-01",
+      "last_login": "2026-09-29",
+      "primary_cause": "missing_feature",
+      "primary_label": "Missing feature",
+      "certificate_cause": "Chronic roadmap deficiency",
+      "epitaph": "Waited patiently for the roadmap. The roadmap was also waiting.",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.862,
+      "confidence_label": "high",
+      "preventable": "preventable",
+      "stated_cause": "missing_feature",
+      "competitor": null,
+      "signals": [],
+      "notes": [],
+      "quote": "No SSO.",
+      "scores": {
+        "missing_feature": 8.8,
+        "support": 0.6
+      },
+      "evidence": [
+        {
+          "cause": "missing_feature",
+          "field": "exit_survey",
+          "phrase": "no sso",
+          "weight": 3.0,
+          "snippet": "No SSO.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "missing_feature",
+          "field": "exit_survey",
+          "phrase": "not on the roadmap",
+          "weight": 3.0,
+          "snippet": "Our new security policy requires it and it's not on the roadmap.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "support",
+          "field": "tickets",
+          "phrase": "support",
+          "weight": 0.6,
+          "snippet": "Do you support SAML SSO with Okta?",
+          "negated": false,
+          "field_label": "tickets"
+        },
+        {
+          "cause": "missing_feature",
+          "field": "tickets",
+          "phrase": "sso",
+          "weight": 1.2,
+          "snippet": "Do you support SAML SSO with Okta?",
+          "negated": false,
+          "field_label": "tickets"
+        },
+        {
+          "cause": "missing_feature",
+          "field": "csm_notes",
+          "phrase": "sso",
+          "weight": 1.6,
+          "snippet": "Security review failed on SSO.",
+          "negated": false,
+          "field_label": "CSM notes"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #FB1B",
+      "account_id": null,
+      "account_name": null,
+      "row": 36,
+      "plan": "Business",
+      "mrr": 700.0,
+      "tenure_months": 21.9,
+      "tenure_band": "12-24 mo",
+      "signup_date": "2024-12-01",
+      "cancel_date": "2026-09-30",
+      "last_login": "2026-09-29",
+      "primary_cause": "competitor",
+      "primary_label": "Switched to competitor",
+      "certificate_cause": "Eloped with a competitor",
+      "epitaph": "Left for someone with a shinier demo. We wish them well. Mostly.",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.683,
+      "confidence_label": "medium",
+      "preventable": "possibly",
+      "stated_cause": "competitor",
+      "competitor": null,
+      "signals": [],
+      "notes": [],
+      "quote": "The app was fine and we had no complaints about price, we just built our own internal tool.",
+      "scores": {
+        "competitor": 4.6
+      },
+      "evidence": [
+        {
+          "cause": "competitor",
+          "field": "exit_survey",
+          "phrase": "built our own",
+          "weight": 3.0,
+          "snippet": "The app was fine and we had no complaints about price, we just built our own internal tool.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "competitor",
+          "field": "csm_notes",
+          "phrase": "in-house",
+          "weight": 1.6,
+          "snippet": "Built in-house.",
+          "negated": false,
+          "field_label": "CSM notes"
+        }
+      ],
+      "ignored_negated": [
+        {
+          "cause": "pricing",
+          "field": "exit_survey",
+          "phrase": "price",
+          "weight": 1.0,
+          "snippet": "The app was fine and we had no complaints about price, we just built our own internal tool.",
+          "negated": true,
+          "field_label": "exit survey"
+        }
+      ]
+    },
+    {
+      "label": "Account #BF77",
+      "account_id": null,
+      "account_name": null,
+      "row": 21,
+      "plan": "Business",
+      "mrr": 680.0,
+      "tenure_months": 27.5,
+      "tenure_band": "24+ mo",
+      "signup_date": "2024-06-15",
+      "cancel_date": "2026-09-30",
+      "last_login": "2026-09-29",
+      "primary_cause": "budget",
+      "primary_label": "Budget cuts / business closed",
+      "certificate_cause": "Death by spreadsheet of austerity",
+      "epitaph": "Taken by the CFO's red pen. Nothing personal.",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.679,
+      "confidence_label": "medium",
+      "preventable": "not_preventable",
+      "stated_cause": "budget",
+      "competitor": null,
+      "signals": [],
+      "notes": [],
+      "quote": "Cost-cutting across the group after a rough tourist season.",
+      "scores": {
+        "pricing": 1.0,
+        "budget": 5.4
+      },
+      "evidence": [
+        {
+          "cause": "budget",
+          "field": "exit_survey",
+          "phrase": "cost-cutting",
+          "weight": 3.0,
+          "snippet": "Cost-cutting across the group after a rough tourist season.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "pricing",
+          "field": "exit_survey",
+          "phrase": "pricing",
+          "weight": 1.0,
+          "snippet": "Call me on [phone] if pricing changes.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "budget",
+          "field": "csm_notes",
+          "phrase": "budget freeze",
+          "weight": 2.4,
+          "snippet": "Budget freeze across hotel group.",
+          "negated": false,
+          "field_label": "CSM notes"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #AA2B",
+      "account_id": null,
+      "account_name": null,
+      "row": 6,
+      "plan": "Business",
+      "mrr": 640.0,
+      "tenure_months": 17.8,
+      "tenure_band": "12-24 mo",
+      "signup_date": "2025-03-20",
+      "cancel_date": "2026-09-12",
+      "last_login": "2026-09-10",
+      "primary_cause": "bugs",
+      "primary_label": "Bugs / reliability",
+      "certificate_cause": "Repeated blunt-force outages",
+      "epitaph": "Survived many outages. Just not the last one.",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.857,
+      "confidence_label": "high",
+      "preventable": "preventable",
+      "stated_cause": "bugs",
+      "competitor": null,
+      "signals": [],
+      "notes": [],
+      "quote": "The Gantt view kept crashing on large projects and we lost data twice.",
+      "scores": {
+        "bugs": 10.2,
+        "support": 1.6
+      },
+      "evidence": [
+        {
+          "cause": "bugs",
+          "field": "exit_survey",
+          "phrase": "crash*",
+          "weight": 3.0,
+          "snippet": "The Gantt view kept crashing on large projects and we lost data twice.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "bugs",
+          "field": "exit_survey",
+          "phrase": "lost data",
+          "weight": 3.0,
+          "snippet": "The Gantt view kept crashing on large projects and we lost data twice.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "bugs",
+          "field": "tickets",
+          "phrase": "crash*",
+          "weight": 1.8,
+          "snippet": "URGENT: timeline crashed, lost 2 days of edits",
+          "negated": false,
+          "field_label": "tickets"
+        },
+        {
+          "cause": "bugs",
+          "field": "tickets",
+          "phrase": "sync fail*",
+          "weight": 1.2,
+          "snippet": "Sync failing between mobile and web",
+          "negated": false,
+          "field_label": "tickets"
+        },
+        {
+          "cause": "bugs",
+          "field": "tickets",
+          "phrase": "broken",
+          "weight": 1.2,
+          "snippet": "Still broken after update",
+          "negated": false,
+          "field_label": "tickets"
+        },
+        {
+          "cause": "support",
+          "field": "csm_notes",
+          "phrase": "escalat*",
+          "weight": 1.6,
+          "snippet": "Escalated to eng twice.",
+          "negated": false,
+          "field_label": "CSM notes"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #0AD8",
+      "account_id": null,
+      "account_name": null,
+      "row": 40,
+      "plan": "Business",
+      "mrr": 600.0,
+      "tenure_months": 27.0,
+      "tenure_band": "24+ mo",
+      "signup_date": "2024-08-08",
+      "cancel_date": "2026-11-07",
+      "last_login": "2026-11-05",
+      "primary_cause": "project_ended",
+      "primary_label": "Project ended / seasonal",
+      "certificate_cause": "Natural causes (mission accomplished)",
+      "epitaph": "Job done. A rare and peaceful passing.",
+      "contributing": [
+        "low_usage"
+      ],
+      "contributing_labels": [
+        "Low usage / no longer needed"
+      ],
+      "confidence": 0.556,
+      "confidence_label": "medium",
+      "preventable": "not_preventable",
+      "stated_cause": "project_ended",
+      "competitor": null,
+      "signals": [],
+      "notes": [],
+      "quote": "Client engagement ended so we don't need it anymore.",
+      "scores": {
+        "project_ended": 5.4,
+        "low_usage": 3.0
+      },
+      "evidence": [
+        {
+          "cause": "project_ended",
+          "field": "exit_survey",
+          "phrase": "engagement ended",
+          "weight": 3.0,
+          "snippet": "Client engagement ended so we don't need it anymore.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "low_usage",
+          "field": "exit_survey",
+          "phrase": "don't need it",
+          "weight": 3.0,
+          "snippet": "Client engagement ended so we don't need it anymore.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "project_ended",
+          "field": "csm_notes",
+          "phrase": "project wrapped",
+          "weight": 2.4,
+          "snippet": "Consulting project wrapped.",
+          "negated": false,
+          "field_label": "CSM notes"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #10E8",
+      "account_id": null,
+      "account_name": null,
+      "row": 18,
+      "plan": "Business",
+      "mrr": 560.0,
+      "tenure_months": 19.0,
+      "tenure_band": "12-24 mo",
+      "signup_date": "2025-02-01",
+      "cancel_date": "2026-09-01",
+      "last_login": "2026-08-30",
+      "primary_cause": "bugs",
+      "primary_label": "Bugs / reliability",
+      "certificate_cause": "Repeated blunt-force outages",
+      "epitaph": "Survived many outages. Just not the last one.",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.699,
+      "confidence_label": "medium",
+      "preventable": "preventable",
+      "stated_cause": "bugs",
+      "competitor": null,
+      "signals": [],
+      "notes": [],
+      "quote": "Frequent outages in August hit us during a client audit.",
+      "scores": {
+        "bugs": 4.8
+      },
+      "evidence": [
+        {
+          "cause": "bugs",
+          "field": "exit_survey",
+          "phrase": "outage*",
+          "weight": 3.0,
+          "snippet": "Frequent outages in August hit us during a client audit.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "bugs",
+          "field": "tickets",
+          "phrase": "outage*",
+          "weight": 1.8,
+          "snippet": "Status page shows outage again",
+          "negated": false,
+          "field_label": "tickets"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #EC9F",
+      "account_id": null,
+      "account_name": null,
+      "row": 26,
+      "plan": "Business",
+      "mrr": 540.0,
+      "tenure_months": 10.8,
+      "tenure_band": "6-12 mo",
+      "signup_date": "2025-08-20",
+      "cancel_date": "2026-07-15",
+      "last_login": "2026-06-10",
+      "primary_cause": "project_ended",
+      "primary_label": "Project ended / seasonal",
+      "certificate_cause": "Natural causes (mission accomplished)",
+      "epitaph": "Job done. A rare and peaceful passing.",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.648,
+      "confidence_label": "medium",
+      "preventable": "not_preventable",
+      "stated_cause": "project_ended",
+      "competitor": null,
+      "signals": [
+        "No login for 35 days before cancelling"
+      ],
+      "notes": [],
+      "quote": "School year is over and we only needed it for the curriculum rollout project.",
+      "scores": {
+        "project_ended": 5.4,
+        "low_usage": 1.5
+      },
+      "evidence": [
+        {
+          "cause": "project_ended",
+          "field": "exit_survey",
+          "phrase": "only needed it for",
+          "weight": 3.0,
+          "snippet": "School year is over and we only needed it for the curriculum rollout project.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "project_ended",
+          "field": "csm_notes",
+          "phrase": "seasonal",
+          "weight": 2.4,
+          "snippet": "Seasonal/education.",
+          "negated": false,
+          "field_label": "CSM notes"
+        },
+        {
+          "cause": "low_usage",
+          "field": "usage",
+          "phrase": "usage signal",
+          "weight": 1.5,
+          "snippet": "No login for 35 days before cancelling",
+          "negated": false,
+          "field_label": "usage data"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #A239",
+      "account_id": null,
+      "account_name": null,
+      "row": 10,
+      "plan": "Team",
+      "mrr": 249.0,
+      "tenure_months": 27.0,
+      "tenure_band": "24+ mo",
+      "signup_date": "2024-04-18",
+      "cancel_date": "2026-07-19",
+      "last_login": "2026-04-02",
+      "primary_cause": "champion_left",
+      "primary_label": "Champion left / reorg",
+      "certificate_cause": "Loss of a vital champion",
+      "epitaph": "Their champion moved on, and took the only login that mattered.",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.715,
+      "confidence_label": "high",
+      "preventable": "possibly",
+      "stated_cause": "champion_left",
+      "competitor": null,
+      "signals": [
+        "No login for 108 days before cancelling"
+      ],
+      "notes": [],
+      "quote": "Our champion [name] left the company and nobody else knew how it worked.",
+      "scores": {
+        "champion_left": 7.4,
+        "low_usage": 2.5
+      },
+      "evidence": [
+        {
+          "cause": "champion_left",
+          "field": "exit_survey",
+          "phrase": "our champion",
+          "weight": 2.0,
+          "snippet": "Our champion [name] left the company and nobody else knew how it worked.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "champion_left",
+          "field": "exit_survey",
+          "phrase": "left the company",
+          "weight": 3.0,
+          "snippet": "Our champion [name] left the company and nobody else knew how it worked.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "champion_left",
+          "field": "csm_notes",
+          "phrase": "admin left",
+          "weight": 2.4,
+          "snippet": "Admin left in March; account went dark.",
+          "negated": false,
+          "field_label": "CSM notes"
+        },
+        {
+          "cause": "low_usage",
+          "field": "usage",
+          "phrase": "usage signal",
+          "weight": 2.5,
+          "snippet": "No login for 108 days before cancelling",
+          "negated": false,
+          "field_label": "usage data"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #4C69",
+      "account_id": null,
+      "account_name": null,
+      "row": 20,
+      "plan": "Team",
+      "mrr": 199.0,
+      "tenure_months": 14.0,
+      "tenure_band": "12-24 mo",
+      "signup_date": "2025-09-01",
+      "cancel_date": "2026-10-31",
+      "last_login": "2026-10-30",
+      "primary_cause": "missing_feature",
+      "primary_label": "Missing feature",
+      "certificate_cause": "Chronic roadmap deficiency",
+      "epitaph": "Waited patiently for the roadmap. The roadmap was also waiting.",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.788,
+      "confidence_label": "high",
+      "preventable": "preventable",
+      "stated_cause": "missing_feature",
+      "competitor": null,
+      "signals": [],
+      "notes": [],
+      "quote": "The bugs weren't the problem, the mobile app is missing offline mode and our crews are on rooftops with no signal.",
+      "scores": {
+        "missing_feature": 6.2
+      },
+      "evidence": [
+        {
+          "cause": "missing_feature",
+          "field": "exit_survey",
+          "phrase": "mobile app",
+          "weight": 1.0,
+          "snippet": "The bugs weren't the problem, the mobile app is missing offline mode and our crews are on rooftops with no signal.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "missing_feature",
+          "field": "exit_survey",
+          "phrase": "missing",
+          "weight": 2.0,
+          "snippet": "The bugs weren't the problem, the mobile app is missing offline mode and our crews are on rooftops with no signal.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "missing_feature",
+          "field": "exit_survey",
+          "phrase": "offline mode",
+          "weight": 2.0,
+          "snippet": "The bugs weren't the problem, the mobile app is missing offline mode and our crews are on rooftops with no signal.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "missing_feature",
+          "field": "tickets",
+          "phrase": "offline mode",
+          "weight": 1.2,
+          "snippet": "Offline mode for field crews?",
+          "negated": false,
+          "field_label": "tickets"
+        }
+      ],
+      "ignored_negated": [
+        {
+          "cause": "bugs",
+          "field": "exit_survey",
+          "phrase": "bugs",
+          "weight": 2.0,
+          "snippet": "The bugs weren't the problem, the mobile app is missing offline mode and our crews are on rooftops with no signal.",
+          "negated": true,
+          "field_label": "exit survey"
+        }
+      ]
+    },
+    {
+      "label": "Account #8A94",
+      "account_id": null,
+      "account_name": null,
+      "row": 27,
+      "plan": "Team",
+      "mrr": 199.0,
+      "tenure_months": 12.0,
+      "tenure_band": "12-24 mo",
+      "signup_date": "2025-10-01",
+      "cancel_date": "2026-09-30",
+      "last_login": "2026-08-01",
+      "primary_cause": "low_usage",
+      "primary_label": "Low usage / no longer needed",
+      "certificate_cause": "Slow fade from disuse",
+      "epitaph": "Faded quietly, one unopened dashboard at a time.",
+      "contributing": [
+        "missing_feature"
+      ],
+      "contributing_labels": [
+        "Missing feature"
+      ],
+      "confidence": 0.297,
+      "confidence_label": "low",
+      "preventable": "possibly",
+      "stated_cause": null,
+      "competitor": null,
+      "signals": [
+        "No login for 60 days before cancelling"
+      ],
+      "notes": [],
+      "quote": "",
+      "scores": {
+        "missing_feature": 2.0,
+        "bugs": 1.2,
+        "low_usage": 2.5
+      },
+      "evidence": [
+        {
+          "cause": "missing_feature",
+          "field": "tickets",
+          "phrase": "reporting",
+          "weight": 0.6,
+          "snippet": "Reporting export is broken again",
+          "negated": false,
+          "field_label": "tickets"
+        },
+        {
+          "cause": "missing_feature",
+          "field": "tickets",
+          "phrase": "export",
+          "weight": 0.6,
+          "snippet": "Reporting export is broken again",
+          "negated": false,
+          "field_label": "tickets"
+        },
+        {
+          "cause": "bugs",
+          "field": "tickets",
+          "phrase": "broken",
+          "weight": 1.2,
+          "snippet": "Reporting export is broken again",
+          "negated": false,
+          "field_label": "tickets"
+        },
+        {
+          "cause": "missing_feature",
+          "field": "csm_notes",
+          "phrase": "export",
+          "weight": 0.8,
+          "snippet": "One ticket about export.",
+          "negated": false,
+          "field_label": "CSM notes"
+        },
+        {
+          "cause": "low_usage",
+          "field": "usage",
+          "phrase": "usage signal",
+          "weight": 2.5,
+          "snippet": "No login for 60 days before cancelling",
+          "negated": false,
+          "field_label": "usage data"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #8DB1",
+      "account_id": null,
+      "account_name": null,
+      "row": 8,
+      "plan": "Team",
+      "mrr": 199.0,
+      "tenure_months": 19.6,
+      "tenure_band": "12-24 mo",
+      "signup_date": "2025-01-10",
+      "cancel_date": "2026-08-31",
+      "last_login": "2026-08-20",
+      "primary_cause": "project_ended",
+      "primary_label": "Project ended / seasonal",
+      "certificate_cause": "Natural causes (mission accomplished)",
+      "epitaph": "Job done. A rare and peaceful passing.",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.667,
+      "confidence_label": "medium",
+      "preventable": "not_preventable",
+      "stated_cause": "project_ended",
+      "competitor": null,
+      "signals": [],
+      "notes": [],
+      "quote": "Our event season is over, we will be back next spring!",
+      "scores": {
+        "project_ended": 4.4
+      },
+      "evidence": [
+        {
+          "cause": "project_ended",
+          "field": "exit_survey",
+          "phrase": "will be back",
+          "weight": 2.0,
+          "snippet": "Our event season is over, we will be back next spring!",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "project_ended",
+          "field": "csm_notes",
+          "phrase": "seasonal",
+          "weight": 2.4,
+          "snippet": "Seasonal customer, third year in a row.",
+          "negated": false,
+          "field_label": "CSM notes"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #8DBF",
+      "account_id": null,
+      "account_name": null,
+      "row": 14,
+      "plan": "Team",
+      "mrr": 199.0,
+      "tenure_months": 16.0,
+      "tenure_band": "12-24 mo",
+      "signup_date": "2025-05-22",
+      "cancel_date": "2026-09-21",
+      "last_login": "2026-09-19",
+      "primary_cause": "competitor",
+      "primary_label": "Switched to competitor",
+      "certificate_cause": "Eloped with a competitor",
+      "epitaph": "Left for Gantry. We hope they are very happy together. (We're fine. Really.)",
+      "contributing": [
+        "pricing"
+      ],
+      "contributing_labels": [
+        "Pricing / too expensive"
+      ],
+      "confidence": 0.534,
+      "confidence_label": "medium",
+      "preventable": "possibly",
+      "stated_cause": "competitor",
+      "competitor": "Gantry",
+      "signals": [],
+      "notes": [],
+      "quote": "Moving to Gantry, it's cheaper and our agency partners already use it.",
+      "scores": {
+        "pricing": 2.8,
+        "competitor": 5.0
+      },
+      "evidence": [
+        {
+          "cause": "competitor",
+          "field": "exit_survey",
+          "phrase": "moving to",
+          "weight": 2.0,
+          "snippet": "Moving to Gantry, it's cheaper and our agency partners already use it.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "pricing",
+          "field": "exit_survey",
+          "phrase": "cheaper",
+          "weight": 2.0,
+          "snippet": "Moving to Gantry, it's cheaper and our agency partners already use it.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "pricing",
+          "field": "csm_notes",
+          "phrase": "price",
+          "weight": 0.8,
+          "snippet": "Price sensitive.",
+          "negated": false,
+          "field_label": "CSM notes"
+        },
+        {
+          "cause": "competitor",
+          "field": "exit_survey",
+          "phrase": "competitor: Gantry",
+          "weight": 3.0,
+          "snippet": "Moving to Gantry, it's cheaper and our agency partners already use it.",
+          "negated": false,
+          "field_label": "exit survey"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #9330",
+      "account_id": null,
+      "account_name": null,
+      "row": 38,
+      "plan": "Team",
+      "mrr": 199.0,
+      "tenure_months": 20.5,
+      "tenure_band": "12-24 mo",
+      "signup_date": "2025-02-14",
+      "cancel_date": "2026-11-01",
+      "last_login": "2026-10-31",
+      "primary_cause": "missing_feature",
+      "primary_label": "Missing feature",
+      "certificate_cause": "Chronic roadmap deficiency",
+      "epitaph": "Waited patiently for the roadmap. The roadmap was also waiting.",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.632,
+      "confidence_label": "medium",
+      "preventable": "preventable",
+      "stated_cause": "missing_feature",
+      "competitor": null,
+      "signals": [],
+      "notes": [],
+      "quote": "Wish it had better reporting too.",
+      "scores": {
+        "missing_feature": 4.0
+      },
+      "evidence": [
+        {
+          "cause": "missing_feature",
+          "field": "exit_survey",
+          "phrase": "wish it had",
+          "weight": 3.0,
+          "snippet": "Wish it had better reporting too.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "missing_feature",
+          "field": "exit_survey",
+          "phrase": "reporting",
+          "weight": 1.0,
+          "snippet": "Wish it had better reporting too.",
+          "negated": false,
+          "field_label": "exit survey"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #997C",
+      "account_id": null,
+      "account_name": null,
+      "row": 33,
+      "plan": "Team",
+      "mrr": 199.0,
+      "tenure_months": 16.0,
+      "tenure_band": "12-24 mo",
+      "signup_date": "2025-06-06",
+      "cancel_date": "2026-10-05",
+      "last_login": "2026-10-04",
+      "primary_cause": "onboarding",
+      "primary_label": "Poor onboarding / never activated",
+      "certificate_cause": "Failure to thrive",
+      "epitaph": "Signed up full of hope. Onboarding never called back.",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.933,
+      "confidence_label": "high",
+      "preventable": "preventable",
+      "stated_cause": "onboarding",
+      "competitor": null,
+      "signals": [],
+      "notes": [],
+      "quote": "Onboarding was confusing and the team never adopted it.",
+      "scores": {
+        "onboarding": 10.8
+      },
+      "evidence": [
+        {
+          "cause": "onboarding",
+          "field": "exit_survey",
+          "phrase": "onboarding",
+          "weight": 2.0,
+          "snippet": "Onboarding was confusing and the team never adopted it.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "onboarding",
+          "field": "exit_survey",
+          "phrase": "confusing",
+          "weight": 2.0,
+          "snippet": "Onboarding was confusing and the team never adopted it.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "onboarding",
+          "field": "exit_survey",
+          "phrase": "team never adopted",
+          "weight": 3.0,
+          "snippet": "Onboarding was confusing and the team never adopted it.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "onboarding",
+          "field": "exit_survey",
+          "phrase": "steep learning curve",
+          "weight": 3.0,
+          "snippet": "Steep learning curve for non-technical folks.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "onboarding",
+          "field": "csm_notes",
+          "phrase": "adoption",
+          "weight": 0.8,
+          "snippet": "Low adoption, 2 of 10 seats active.",
+          "negated": false,
+          "field_label": "CSM notes"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #B67A",
+      "account_id": null,
+      "account_name": null,
+      "row": 5,
+      "plan": "Team",
+      "mrr": 199.0,
+      "tenure_months": 8.9,
+      "tenure_band": "6-12 mo",
+      "signup_date": "2025-11-15",
+      "cancel_date": "2026-08-14",
+      "last_login": "2026-06-01",
+      "primary_cause": "low_usage",
+      "primary_label": "Low usage / no longer needed",
+      "certificate_cause": "Slow fade from disuse",
+      "epitaph": "Faded quietly, one unopened dashboard at a time.",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.847,
+      "confidence_label": "high",
+      "preventable": "possibly",
+      "stated_cause": "low_usage",
+      "competitor": null,
+      "signals": [
+        "No login for 74 days before cancelling"
+      ],
+      "notes": [],
+      "quote": "We just weren't using it anymore.",
+      "scores": {
+        "low_usage": 7.5
+      },
+      "evidence": [
+        {
+          "cause": "low_usage",
+          "field": "exit_survey",
+          "phrase": "weren't using it",
+          "weight": 3.0,
+          "snippet": "We just weren't using it anymore.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "low_usage",
+          "field": "exit_survey",
+          "phrase": "priorities changed",
+          "weight": 2.0,
+          "snippet": "Priorities changed after the spring.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "low_usage",
+          "field": "usage",
+          "phrase": "usage signal",
+          "weight": 2.5,
+          "snippet": "No login for 74 days before cancelling",
+          "negated": false,
+          "field_label": "usage data"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #CD4D",
+      "account_id": null,
+      "account_name": null,
+      "row": 24,
+      "plan": "Team",
+      "mrr": 199.0,
+      "tenure_months": 21.9,
+      "tenure_band": "12-24 mo",
+      "signup_date": "2024-11-11",
+      "cancel_date": "2026-09-10",
+      "last_login": "2026-09-09",
+      "primary_cause": "support",
+      "primary_label": "Support quality",
+      "certificate_cause": "Prolonged exposure to hold music",
+      "epitaph": "Waited for a reply. Then stopped waiting.",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.807,
+      "confidence_label": "high",
+      "preventable": "preventable",
+      "stated_cause": "support",
+      "competitor": null,
+      "signals": [],
+      "notes": [],
+      "quote": "Terrible support experience.",
+      "scores": {
+        "bugs": 1.8,
+        "support": 8.8
+      },
+      "evidence": [
+        {
+          "cause": "support",
+          "field": "exit_survey",
+          "phrase": "terrible support",
+          "weight": 3.0,
+          "snippet": "Terrible support experience.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "support",
+          "field": "exit_survey",
+          "phrase": "waited",
+          "weight": 1.0,
+          "snippet": "Waited 9 days for a reply about a billing error.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "bugs",
+          "field": "exit_survey",
+          "phrase": "error*",
+          "weight": 1.0,
+          "snippet": "Waited 9 days for a reply about a billing error.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "support",
+          "field": "tickets",
+          "phrase": "waiting",
+          "weight": 0.6,
+          "snippet": "Still waiting on refund",
+          "negated": false,
+          "field_label": "tickets"
+        },
+        {
+          "cause": "support",
+          "field": "tickets",
+          "phrase": "no response",
+          "weight": 1.8,
+          "snippet": "Second follow-up, no response",
+          "negated": false,
+          "field_label": "tickets"
+        },
+        {
+          "cause": "bugs",
+          "field": "csm_notes",
+          "phrase": "error*",
+          "weight": 0.8,
+          "snippet": "Billing error + slow support.",
+          "negated": false,
+          "field_label": "CSM notes"
+        },
+        {
+          "cause": "support",
+          "field": "csm_notes",
+          "phrase": "slow support",
+          "weight": 2.4,
+          "snippet": "Billing error + slow support.",
+          "negated": false,
+          "field_label": "CSM notes"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #EDA0",
+      "account_id": null,
+      "account_name": null,
+      "row": 31,
+      "plan": "Team",
+      "mrr": 199.0,
+      "tenure_months": 17.0,
+      "tenure_band": "12-24 mo",
+      "signup_date": "2025-04-04",
+      "cancel_date": "2026-09-03",
+      "last_login": "2026-09-02",
+      "primary_cause": "competitor",
+      "primary_label": "Switched to competitor",
+      "certificate_cause": "Eloped with a competitor",
+      "epitaph": "Left for Kanbanana. We hope they are very happy together. (We're fine. Really.)",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.777,
+      "confidence_label": "high",
+      "preventable": "possibly",
+      "stated_cause": "competitor",
+      "competitor": "Kanbanana",
+      "signals": [],
+      "notes": [],
+      "quote": "Switched to Kanbanana.",
+      "scores": {
+        "competitor": 6.0
+      },
+      "evidence": [
+        {
+          "cause": "competitor",
+          "field": "exit_survey",
+          "phrase": "switched to",
+          "weight": 3.0,
+          "snippet": "Switched to Kanbanana.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "competitor",
+          "field": "exit_survey",
+          "phrase": "competitor: Kanbanana",
+          "weight": 3.0,
+          "snippet": "Switched to Kanbanana.",
+          "negated": false,
+          "field_label": "exit survey"
+        }
+      ],
+      "ignored_negated": [
+        {
+          "cause": "support",
+          "field": "exit_survey",
+          "phrase": "support",
+          "weight": 1.0,
+          "snippet": "Honestly the support was great, it just didn't do recurring workflows.",
+          "negated": true,
+          "field_label": "exit survey"
+        }
+      ]
+    },
+    {
+      "label": "Account #3D8B",
+      "account_id": null,
+      "account_name": null,
+      "row": 39,
+      "plan": "Team",
+      "mrr": 179.0,
+      "tenure_months": 15.0,
+      "tenure_band": "12-24 mo",
+      "signup_date": "2025-07-19",
+      "cancel_date": "2026-10-18",
+      "last_login": "2026-10-10",
+      "primary_cause": "unknown",
+      "primary_label": "Unknown",
+      "certificate_cause": "Undetermined (pending further enquiries)",
+      "epitaph": "Cause undetermined. The exit survey was left blank, as is tradition.",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.0,
+      "confidence_label": "none",
+      "preventable": "unknown",
+      "stated_cause": null,
+      "competitor": null,
+      "signals": [],
+      "notes": [
+        "Text present but no taxonomy phrase matched."
+      ],
+      "quote": "",
+      "scores": {},
+      "evidence": [],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #B3BD",
+      "account_id": null,
+      "account_name": null,
+      "row": 19,
+      "plan": "Team",
+      "mrr": 149.0,
+      "tenure_months": 12.0,
+      "tenure_band": "12-24 mo",
+      "signup_date": "2025-08-12",
+      "cancel_date": "2026-08-11",
+      "last_login": "2026-05-20",
+      "primary_cause": "low_usage",
+      "primary_label": "Low usage / no longer needed",
+      "certificate_cause": "Slow fade from disuse",
+      "epitaph": "Faded quietly, one unopened dashboard at a time.",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.861,
+      "confidence_label": "high",
+      "preventable": "possibly",
+      "stated_cause": "low_usage",
+      "competitor": null,
+      "signals": [
+        "No login for 83 days before cancelling"
+      ],
+      "notes": [],
+      "quote": "Not using it enough to justify it.",
+      "scores": {
+        "low_usage": 7.9
+      },
+      "evidence": [
+        {
+          "cause": "low_usage",
+          "field": "exit_survey",
+          "phrase": "not using it",
+          "weight": 3.0,
+          "snippet": "Not using it enough to justify it.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "low_usage",
+          "field": "csm_notes",
+          "phrase": "low usage",
+          "weight": 2.4,
+          "snippet": "Low usage since spring.",
+          "negated": false,
+          "field_label": "CSM notes"
+        },
+        {
+          "cause": "low_usage",
+          "field": "usage",
+          "phrase": "usage signal",
+          "weight": 2.5,
+          "snippet": "No login for 83 days before cancelling",
+          "negated": false,
+          "field_label": "usage data"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #24FB",
+      "account_id": null,
+      "account_name": null,
+      "row": 23,
+      "plan": "Starter",
+      "mrr": 49.0,
+      "tenure_months": 3.0,
+      "tenure_band": "3-6 mo",
+      "signup_date": "2026-03-01",
+      "cancel_date": "2026-05-31",
+      "last_login": "2026-03-04",
+      "primary_cause": "onboarding",
+      "primary_label": "Poor onboarding / never activated",
+      "certificate_cause": "Failure to thrive",
+      "epitaph": "Signed up full of hope. Onboarding never called back.",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.878,
+      "confidence_label": "high",
+      "preventable": "preventable",
+      "stated_cause": "onboarding",
+      "competitor": null,
+      "signals": [
+        "Last login was 3 day(s) after signup: never activated"
+      ],
+      "notes": [],
+      "quote": "Signed up and never really got started.",
+      "scores": {
+        "onboarding": 8.4
+      },
+      "evidence": [
+        {
+          "cause": "onboarding",
+          "field": "exit_survey",
+          "phrase": "never really got started",
+          "weight": 3.0,
+          "snippet": "Signed up and never really got started.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "onboarding",
+          "field": "csm_notes",
+          "phrase": "no onboarding call",
+          "weight": 2.4,
+          "snippet": "No onboarding call scheduled.",
+          "negated": false,
+          "field_label": "CSM notes"
+        },
+        {
+          "cause": "onboarding",
+          "field": "usage",
+          "phrase": "usage signal",
+          "weight": 3.0,
+          "snippet": "Last login was 3 day(s) after signup: never activated",
+          "negated": false,
+          "field_label": "usage data"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #3D1B",
+      "account_id": null,
+      "account_name": null,
+      "row": 37,
+      "plan": "Starter",
+      "mrr": 49.0,
+      "tenure_months": 3.0,
+      "tenure_band": "3-6 mo",
+      "signup_date": "2026-04-01",
+      "cancel_date": "2026-06-30",
+      "last_login": "2026-04-03",
+      "primary_cause": "onboarding",
+      "primary_label": "Poor onboarding / never activated",
+      "certificate_cause": "Failure to thrive",
+      "epitaph": "Signed up full of hope. Onboarding never called back.",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.741,
+      "confidence_label": "high",
+      "preventable": "preventable",
+      "stated_cause": null,
+      "competitor": null,
+      "signals": [
+        "Last login was 2 day(s) after signup: never activated"
+      ],
+      "notes": [],
+      "quote": "Never got past setup.",
+      "scores": {
+        "onboarding": 5.4
+      },
+      "evidence": [
+        {
+          "cause": "onboarding",
+          "field": "csm_notes",
+          "phrase": "never got past",
+          "weight": 2.4,
+          "snippet": "Never got past setup.",
+          "negated": false,
+          "field_label": "CSM notes"
+        },
+        {
+          "cause": "onboarding",
+          "field": "usage",
+          "phrase": "usage signal",
+          "weight": 3.0,
+          "snippet": "Last login was 2 day(s) after signup: never activated",
+          "negated": false,
+          "field_label": "usage data"
+        }
+      ],
+      "ignored_negated": [
+        {
+          "cause": "onboarding",
+          "field": "csm_notes",
+          "phrase": "setup",
+          "weight": 0.8,
+          "snippet": "Never got past setup.",
+          "negated": true,
+          "field_label": "CSM notes"
+        }
+      ]
+    },
+    {
+      "label": "Account #527E",
+      "account_id": null,
+      "account_name": null,
+      "row": 9,
+      "plan": "Starter",
+      "mrr": 49.0,
+      "tenure_months": 14.3,
+      "tenure_band": "12-24 mo",
+      "signup_date": "2025-07-07",
+      "cancel_date": "2026-09-15",
+      "last_login": "2026-09-01",
+      "primary_cause": "budget",
+      "primary_label": "Budget cuts / business closed",
+      "certificate_cause": "Death by spreadsheet of austerity",
+      "epitaph": "Taken by the CFO's red pen. Nothing personal.",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.464,
+      "confidence_label": "medium",
+      "preventable": "not_preventable",
+      "stated_cause": "budget",
+      "competitor": null,
+      "signals": [],
+      "notes": [],
+      "quote": "Budget cuts.",
+      "scores": {
+        "budget": 3.0,
+        "project_ended": 0.8
+      },
+      "evidence": [
+        {
+          "cause": "budget",
+          "field": "exit_survey",
+          "phrase": "budget cut*",
+          "weight": 3.0,
+          "snippet": "Budget cuts.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "project_ended",
+          "field": "csm_notes",
+          "phrase": "come back",
+          "weight": 0.8,
+          "snippet": "Said they may come back.",
+          "negated": false,
+          "field_label": "CSM notes"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #7762",
+      "account_id": null,
+      "account_name": null,
+      "row": 12,
+      "plan": "Starter",
+      "mrr": 49.0,
+      "tenure_months": 2.0,
+      "tenure_band": "0-3 mo",
+      "signup_date": "2026-06-10",
+      "cancel_date": "2026-08-09",
+      "last_login": "2026-06-12",
+      "primary_cause": "onboarding",
+      "primary_label": "Poor onboarding / never activated",
+      "certificate_cause": "Failure to thrive",
+      "epitaph": "Signed up full of hope. Onboarding never called back.",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.926,
+      "confidence_label": "high",
+      "preventable": "preventable",
+      "stated_cause": "onboarding",
+      "competitor": null,
+      "signals": [
+        "Last login was 2 day(s) after signup: never activated"
+      ],
+      "notes": [],
+      "quote": "Couldn't figure out how to set up recurring tasks.",
+      "scores": {
+        "onboarding": 10.4
+      },
+      "evidence": [
+        {
+          "cause": "onboarding",
+          "field": "exit_survey",
+          "phrase": "too complicated",
+          "weight": 2.0,
+          "snippet": "Too complicated for what we needed.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "onboarding",
+          "field": "exit_survey",
+          "phrase": "couldn't figure out",
+          "weight": 3.0,
+          "snippet": "Couldn't figure out how to set up recurring tasks.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "onboarding",
+          "field": "csm_notes",
+          "phrase": "never activated",
+          "weight": 2.4,
+          "snippet": "Never activated.",
+          "negated": false,
+          "field_label": "CSM notes"
+        },
+        {
+          "cause": "onboarding",
+          "field": "usage",
+          "phrase": "usage signal",
+          "weight": 3.0,
+          "snippet": "Last login was 2 day(s) after signup: never activated",
+          "negated": false,
+          "field_label": "usage data"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #B3C2",
+      "account_id": null,
+      "account_name": null,
+      "row": 3,
+      "plan": "Starter",
+      "mrr": 49.0,
+      "tenure_months": 2.0,
+      "tenure_band": "0-3 mo",
+      "signup_date": "2026-05-03",
+      "cancel_date": "2026-07-02",
+      "last_login": "2026-05-06",
+      "primary_cause": "onboarding",
+      "primary_label": "Poor onboarding / never activated",
+      "certificate_cause": "Failure to thrive",
+      "epitaph": "Signed up full of hope. Onboarding never called back.",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.741,
+      "confidence_label": "high",
+      "preventable": "preventable",
+      "stated_cause": null,
+      "competitor": null,
+      "signals": [
+        "Last login was 3 day(s) after signup: never activated"
+      ],
+      "notes": [],
+      "quote": "Signed up via trial, never booked onboarding call.",
+      "scores": {
+        "onboarding": 5.4
+      },
+      "evidence": [
+        {
+          "cause": "onboarding",
+          "field": "csm_notes",
+          "phrase": "never booked onboarding",
+          "weight": 2.4,
+          "snippet": "Signed up via trial, never booked onboarding call.",
+          "negated": false,
+          "field_label": "CSM notes"
+        },
+        {
+          "cause": "onboarding",
+          "field": "usage",
+          "phrase": "usage signal",
+          "weight": 3.0,
+          "snippet": "Last login was 3 day(s) after signup: never activated",
+          "negated": false,
+          "field_label": "usage data"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #C622",
+      "account_id": null,
+      "account_name": null,
+      "row": 30,
+      "plan": "Starter",
+      "mrr": 49.0,
+      "tenure_months": 9.0,
+      "tenure_band": "6-12 mo",
+      "signup_date": "2025-12-01",
+      "cancel_date": "2026-08-31",
+      "last_login": "2026-08-15",
+      "primary_cause": "budget",
+      "primary_label": "Budget cuts / business closed",
+      "certificate_cause": "Death by spreadsheet of austerity",
+      "epitaph": "Taken by the CFO's red pen. Nothing personal.",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.741,
+      "confidence_label": "high",
+      "preventable": "not_preventable",
+      "stated_cause": "budget",
+      "competitor": null,
+      "signals": [],
+      "notes": [],
+      "quote": "We're closing the business at the end of the month.",
+      "scores": {
+        "budget": 5.4
+      },
+      "evidence": [
+        {
+          "cause": "budget",
+          "field": "exit_survey",
+          "phrase": "closing the business",
+          "weight": 3.0,
+          "snippet": "We're closing the business at the end of the month.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "budget",
+          "field": "csm_notes",
+          "phrase": "business closed",
+          "weight": 2.4,
+          "snippet": "Business closed.",
+          "negated": false,
+          "field_label": "CSM notes"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #08FF",
+      "account_id": null,
+      "account_name": null,
+      "row": 16,
+      "plan": "Starter",
+      "mrr": 29.0,
+      "tenure_months": 5.8,
+      "tenure_band": "3-6 mo",
+      "signup_date": "2026-01-04",
+      "cancel_date": "2026-06-30",
+      "last_login": "2026-01-09",
+      "primary_cause": "onboarding",
+      "primary_label": "Poor onboarding / never activated",
+      "certificate_cause": "Failure to thrive",
+      "epitaph": "Signed up full of hope. Onboarding never called back.",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.528,
+      "confidence_label": "medium",
+      "preventable": "preventable",
+      "stated_cause": null,
+      "competitor": null,
+      "signals": [
+        "Last login was 5 day(s) after signup: never activated"
+      ],
+      "notes": [],
+      "quote": "",
+      "scores": {
+        "onboarding": 3.0
+      },
+      "evidence": [
+        {
+          "cause": "onboarding",
+          "field": "usage",
+          "phrase": "usage signal",
+          "weight": 3.0,
+          "snippet": "Last login was 5 day(s) after signup: never activated",
+          "negated": false,
+          "field_label": "usage data"
+        }
+      ],
+      "ignored_negated": []
+    },
+    {
+      "label": "Account #79A8",
+      "account_id": null,
+      "account_name": null,
+      "row": 35,
+      "plan": "Starter",
+      "mrr": 29.0,
+      "tenure_months": 18.0,
+      "tenure_band": "12-24 mo",
+      "signup_date": "2025-03-15",
+      "cancel_date": "2026-09-14",
+      "last_login": "2026-09-01",
+      "primary_cause": "budget",
+      "primary_label": "Budget cuts / business closed",
+      "certificate_cause": "Death by spreadsheet of austerity",
+      "epitaph": "Taken by the CFO's red pen. Nothing personal.",
+      "contributing": [],
+      "contributing_labels": [],
+      "confidence": 0.593,
+      "confidence_label": "medium",
+      "preventable": "not_preventable",
+      "stated_cause": "budget",
+      "competitor": null,
+      "signals": [],
+      "notes": [],
+      "quote": "Our funding ran out this year.",
+      "scores": {
+        "budget": 3.6
+      },
+      "evidence": [
+        {
+          "cause": "budget",
+          "field": "exit_survey",
+          "phrase": "funding",
+          "weight": 2.0,
+          "snippet": "Our funding ran out this year.",
+          "negated": false,
+          "field_label": "exit survey"
+        },
+        {
+          "cause": "budget",
+          "field": "csm_notes",
+          "phrase": "funding",
+          "weight": 1.6,
+          "snippet": "Grant funding ended.",
+          "negated": false,
+          "field_label": "CSM notes"
+        }
+      ],
+      "ignored_negated": []
+    }
+  ],
+  "llm": null,
+  "badge": "https://img.shields.io/badge/churn%20autopsy-88%25%20preventable%20MRR-b22222"
+}

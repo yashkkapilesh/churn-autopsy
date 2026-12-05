@@ -1,0 +1,29 @@
+name: New rule / phrase / cause
+description: A churn reason the classifier misses or gets wrong
+labels: [rules]
+body:
+  - type: textarea
+    id: sentence
+    attributes:
+      label: Example sentence(s) (anonymized)
+      description: Real-world phrasing that should be classified differently.
+      placeholder: "We had to move to annual budgeting and couldn't renew."
+    validations:
+      required: true
+  - type: input
+    id: got
+    attributes:
+      label: Cause churn-autopsy gave
+    validations:
+      required: true
+  - type: input
+    id: expected
+    attributes:
+      label: Cause you expected
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed phrase(s) and weight(s)
+      placeholder: '{"phrase": "couldn''t renew", "weight": 2} under budget'

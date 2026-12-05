@@ -1,0 +1,6 @@
+{
+  "name": "churn-autopsy",
+  "description": "A cause-of-death certificate for every customer you lost. Turns exit surveys, tickets and CSM notes into a deterministic, evidence-backed coroner's report (causes by lost MRR, preventable vs. not) plus kind, darkly funny anonymized death certificates. Local-first Python CLI, zero deps, optional BYOK LLM.",
+  "topics": ["product-management", "customer-success", "churn", "churn-analysis", "retention", "saas", "exit-survey", "cli", "python", "agent-skill", "local-first", "privacy"],
+  "homepage": ""
+}

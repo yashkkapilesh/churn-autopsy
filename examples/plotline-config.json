@@ -1,0 +1,14 @@
+{
+  "columns": {
+    "account_id": "customer_id",
+    "account_name": "company",
+    "exit_survey": "exit_reason",
+    "tickets": "recent_tickets",
+    "csm_notes": "csm_notes",
+    "usage": "logins_30d"
+  },
+  "competitors": ["PlanHive", "Gantry", "TaskForge", "Kanbanana"],
+  "redact": true,
+  "redact_names": ["Alex Moreno", "Sam Ortiz", "Marcus Bell", "Dana Whitfield"],
+  "salt": "plotline-demo"
+}

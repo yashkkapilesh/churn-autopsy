@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Churn autopsy coroner's report summary">
+<title>Churn autopsy: coroner's report</title>
+<rect width="1200" height="630" fill="#1e1a1d"/>
+<rect x="16" y="16" width="1168" height="598" fill="none" stroke="#4a3f3a" stroke-width="2"/>
+<text x="60" y="92" font-family="Georgia, 'Times New Roman', Times, serif" font-size="44" font-weight="bold" fill="#f4ede1" text-anchor="start" letter-spacing="5">CORONER&#x27;S REPORT</text>
+<text x="60" y="132" font-family="Georgia, 'Times New Roman', Times, serif" font-size="22" font-weight="normal" fill="#b9ab98" text-anchor="start">40 customers lost · $28,610/mo MRR · 88% of it preventable or possibly preventable</text>
+<text x="430" y="178" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#8c7f70" text-anchor="start">bar = lost MRR per month · number = accounts</text>
+<text x="414" y="214" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#f4ede1" text-anchor="end">Switched to competitor</text>
+<rect x="430" y="196" width="560" height="26" rx="3" fill="#b8473d"/>
+<text x="1002" y="216" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#b9ab98" text-anchor="start">$6,898 · 6</text>
+<text x="414" y="264" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#f4ede1" text-anchor="end">Champion left / reorg</text>
+<rect x="430" y="246" width="450" height="26" rx="3" fill="#c98a3a"/>
+<text x="892" y="266" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#b9ab98" text-anchor="start">$5,549 · 3</text>
+<text x="414" y="314" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#f4ede1" text-anchor="end">Bugs / reliability</text>
+<rect x="430" y="296" width="321" height="26" rx="3" fill="#5d7f9e"/>
+<text x="763" y="316" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#b9ab98" text-anchor="start">$3,950 · 3</text>
+<text x="414" y="364" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#f4ede1" text-anchor="end">Missing feature</text>
+<rect x="430" y="346" width="225" height="26" rx="3" fill="#6d8f5e"/>
+<text x="667" y="366" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#b9ab98" text-anchor="start">$2,768 · 5</text>
+<text x="414" y="414" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#f4ede1" text-anchor="end">Project ended / seasonal</text>
+<rect x="430" y="396" width="194" height="26" rx="3" fill="#8a6aa8"/>
+<text x="636" y="416" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#b9ab98" text-anchor="start">$2,389 · 4</text>
+<text x="414" y="464" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#f4ede1" text-anchor="end">Support quality</text>
+<rect x="430" y="446" width="174" height="26" rx="3" fill="#3f8f8a"/>
+<text x="616" y="466" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#b9ab98" text-anchor="start">$2,149 · 2</text>
+<text x="414" y="514" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#f4ede1" text-anchor="end">Pricing / too expensive</text>
+<rect x="430" y="496" width="173" height="26" rx="3" fill="#a0705a"/>
+<text x="615" y="516" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#b9ab98" text-anchor="start">$2,130 · 2</text>
+<text x="60" y="580" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#b9ab98" text-anchor="start">churn-autopsy · a cause-of-death certificate for every customer you lost</text>
+<text x="1140" y="580" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="normal" fill="#8c7f70" text-anchor="end">generated 2026-12-05</text>
+</svg>

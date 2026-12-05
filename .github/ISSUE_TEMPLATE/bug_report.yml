@@ -1,0 +1,26 @@
+name: Bug report
+description: Something crashed or produced wrong output
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please do not paste real customer data. Anonymize or use a made-up row that reproduces the problem.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Command you ran, what you expected, what you got.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal CSV to reproduce (fake data)
+      render: csv
+  - type: input
+    id: version
+    attributes:
+      label: churn-autopsy version and Python version
+      placeholder: churn-autopsy 0.1.0, Python 3.12, macOS
+    validations:
+      required: true

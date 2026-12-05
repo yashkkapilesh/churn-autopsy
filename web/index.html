@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>churn-autopsy viewer</title>
+<style>
+:root{--ink:#2b2118;--muted:#6b5b4b;--paper:#fbf8f2;--line:#e6dccb;--accent:#7a1f1f;--cert:#f7f1e3}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:28px 20px 60px}
+h1{font-family:Georgia,'Times New Roman',serif;font-size:36px;margin:0}h2{font-family:Georgia,serif;margin:32px 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.sub{color:var(--muted);margin:4px 0 20px}
+#drop{border:2px dashed #c9b9a0;border-radius:10px;padding:36px;text-align:center;background:#fff;cursor:pointer}
+#drop.over{background:#f6efe3;border-color:var(--accent)}#drop b{color:var(--accent)}
+.err{color:#a00;margin-top:10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}.tile .v{font-size:24px;font-weight:700}.tile .k{color:var(--muted);font-size:13px}
+.bar{display:grid;grid-template-columns:240px 1fr;gap:10px;align-items:center;margin:6px 0}
+.bar .l{text-align:right;font-size:14px}.bar .t{height:20px;border-radius:3px;background:#b8473d}.bar .row{display:flex;white-space:nowrap;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}select,input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.certs{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.cert{background:var(--cert);border:3px double var(--ink);padding:14px 16px;font-family:Georgia,'Times New Roman',serif}
+.cert h3{margin:0;text-align:center;letter-spacing:3px;font-size:15px}.cert .who{text-align:center;font-weight:bold;font-size:18px;margin:4px 0 8px}
+.cert dl{display:grid;grid-template-columns:110px 1fr;gap:3px 8px;margin:0;font-size:14px}.cert dt{font:600 10px/1.9 -apple-system,'Segoe UI',sans-serif;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
+.cert dd{margin:0}.cert .cause{color:var(--accent);font-weight:bold}.cert q{font-style:italic}
+.cert .ep{border-top:1px solid var(--ink);margin-top:10px;padding-top:6px;text-align:center;font-style:italic;font-size:13px}
+.llm{display:inline-block;font:12px sans-serif;background:#efe6f7;border:1px dashed #8a6aa8;border-radius:10px;padding:0 6px;margin-top:4px}
+details{margin-top:6px;font-size:12px;font-family:-apple-system,'Segoe UI',sans-serif}details li{margin:2px 0}.neg{color:#888;text-decoration:line-through}
+footer{margin-top:40px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>churn-autopsy viewer</h1>
+<p class="sub">Drop the <code>report.json</code> written by <code>churn-autopsy analyze ... -o DIR</code>. Everything stays in this browser tab: no server, no network, no CDN.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a report.json file">
+  <b>Drop report.json here</b> or click to choose a file
+  <input id="file" type="file" accept=".json,application/json" hidden>
+</div>
+<div id="err" class="err" role="alert"></div>
+<div id="out"></div>
+<footer>churn-autopsy &middot; a cause-of-death certificate for every customer you lost &middot; MIT</footer>
+</main>
+<script>
+"use strict";
+(function () {
+  var MAX_BYTES = 30 * 1024 * 1024;
+  var PREV = { preventable: "Preventable", possibly: "Possibly", not_preventable: "Not preventable", unknown: "Unknown" };
+  var COLORS = ["#b8473d", "#c98a3a", "#5d7f9e", "#6d8f5e", "#8a6aa8", "#3f8f8a", "#a0705a", "#7d7d7d"];
+  var drop = document.getElementById("drop"), file = document.getElementById("file");
+  var out = document.getElementById("out"), err = document.getElementById("err");
+
+  /** Create an element with text content only (never innerHTML with data). */
+  function el(tag, attrs, children) {
+    var e = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === "text") e.textContent = attrs[k]; else if (k === "cls") e.className = attrs[k]; else e.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) { if (c) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function money(v) { return "$" + Math.round(Number(v) || 0).toLocaleString("en-US"); }
+  function pct(v) { return Math.round((Number(v) || 0) * 100) + "%"; }
+  function str(v) { return v === null || v === undefined ? "" : String(v); }
+
+  function load(f) {
+    err.textContent = "";
+    if (!f) return;
+    if (f.size > MAX_BYTES) { err.textContent = "File is larger than 30 MB."; return; }
+    var r = new FileReader();
+    r.onload = function () {
+      var data;
+      try { data = JSON.parse(r.result); } catch (e) { err.textContent = "Not valid JSON: " + e.message; return; }
+      if (!data || typeof data.schema !== "string" || data.schema.indexOf("churn-autopsy/report@") !== 0) {
+        err.textContent = "This does not look like a churn-autopsy report.json (missing schema).";
+        return;
+      }
+      render(data);
+    };
+    r.readAsText(f);
+  }
+
+  drop.addEventListener("click", function () { file.click(); });
+  drop.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); file.click(); } });
+  file.addEventListener("change", function () { load(file.files[0]); });
+  drop.addEventListener("dragover", function (e) { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", function () { drop.classList.remove("over"); });
+  drop.addEventListener("drop", function (e) { e.preventDefault(); drop.classList.remove("over"); load(e.dataTransfer.files[0]); });
+
+  function render(d) {
+    out.textContent = "";
+    var s = d.summary || {}, t = s.totals || {};
+    var labels = {};
+    (d.taxonomy || []).forEach(function (c) { labels[c.id] = c.label; });
+    out.appendChild(el("p", { cls: "sub", text: "Source: " + str(d.source) + " · generated " + str(d.generated_on) +
+      " · " + (d.settings && d.settings.anonymized ? "anonymized" : "NOT anonymized") +
+      (d.settings && d.settings.redacted ? " · PII redacted" : "") }));
+    var tiles = el("div", { cls: "tiles" });
+    [[str(t.accounts), "accounts lost"], [money(t.mrr), "MRR lost"], [pct(t.preventable_share_mrr), "preventable or possibly"],
+     [str(t.headline_label || "n/a"), "leading cause by MRR"], [pct(t.unknown_share), "unknown cause"]].forEach(function (p) {
+      tiles.appendChild(el("div", { cls: "tile" }, [el("div", { cls: "v", text: p[0] }), el("div", { cls: "k", text: p[1] })]));
+    });
+    out.appendChild(tiles);
+
+    if (d.llm && d.llm.narrative) {
+      out.appendChild(el("h2", { text: "Narrative (LLM-generated, not deterministic)" }));
+      out.appendChild(el("p", { text: str(d.llm.narrative) }));
+    }
+
+    out.appendChild(el("h2", { text: "Causes of death by lost MRR" }));
+    var causes = s.by_cause || [], max = 1;
+    causes.forEach(function (c) { if (c.mrr > max) max = c.mrr; });
+    causes.forEach(function (c, i) {
+      var bar = el("div", { cls: "t" });
+      bar.style.width = Math.max(1, Math.round(72 * c.mrr / max)) + "%";
+      bar.style.background = COLORS[i % COLORS.length];
+      var holder = el("div", { cls: "row" }, [bar, el("span", { text: money(c.mrr) + " · " + c.count + " acct · " + (PREV[c.preventable] || c.preventable) })]);
+      holder.style.width = "100%";
+      out.appendChild(el("div", { cls: "bar" }, [el("div", { cls: "l", text: str(c.label) }), holder]));
+    });
+
+    out.appendChild(el("h2", { text: "Certificates of churn" }));
+    var causeSel = el("select", { "aria-label": "Filter by cause" }, [el("option", { value: "", text: "All causes" })]);
+    causes.forEach(function (c) { causeSel.appendChild(el("option", { value: c.id, text: c.label + " (" + c.count + ")" })); });
+    var planSel = el("select", { "aria-label": "Filter by plan" }, [el("option", { value: "", text: "All plans" })]);
+    (s.by_plan || []).forEach(function (b) { planSel.appendChild(el("option", { value: b.name, text: b.name + " (" + b.count + ")" })); });
+    var search = el("input", { type: "search", placeholder: "Search quotes, labels…", "aria-label": "Search" });
+    out.appendChild(el("div", { cls: "controls" }, [causeSel, planSel, search]));
+    var grid = el("div", { cls: "certs" });
+    out.appendChild(grid);
+
+    function draw() {
+      grid.textContent = "";
+      var q = search.value.toLowerCase();
+      (d.accounts || []).filter(function (a) {
+        if (causeSel.value && a.primary_cause !== causeSel.value) return false;
+        if (planSel.value && a.plan !== planSel.value) return false;
+        if (q && (str(a.label) + " " + str(a.quote) + " " + str(a.primary_label)).toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      }).forEach(function (a) { grid.appendChild(cert(a, labels)); });
+    }
+    [causeSel, planSel].forEach(function (x) { x.addEventListener("change", draw); });
+    search.addEventListener("input", draw);
+    draw();
+  }
+
+  function cert(a, labels) {
+    var dl = el("dl");
+    function row(k, v, cls) { dl.appendChild(el("dt", { text: k })); dl.appendChild(el("dd", { text: v, cls: cls || "" })); }
+    row("Plan", str(a.plan) + " · " + money(a.mrr) + "/mo");
+    row("Tenure", a.tenure_months === null || a.tenure_months === undefined ? "unknown" : a.tenure_months + " months");
+    row("Cause", str(a.certificate_cause) + " (" + str(a.primary_label) + ")", "cause");
+    row("Contributing", (a.contributing_labels || []).join(", ") || "none recorded");
+    var ev = el("dd"); if (a.quote) ev.appendChild(el("q", { text: str(a.quote) })); else ev.textContent = (a.signals || []).join("; ") || "No verbatim evidence on file.";
+    dl.appendChild(el("dt", { text: "Evidence" })); dl.appendChild(ev);
+    row("Preventable", PREV[a.preventable] || str(a.preventable));
+    row("Confidence", pct(a.confidence) + " (" + str(a.confidence_label) + ")");
+    var kids = [el("h3", { text: "CERTIFICATE OF CHURN" }), el("div", { cls: "who", text: str(a.label) }), dl];
+    if (a.llm_suggestion) kids.push(el("div", { cls: "llm", text: "LLM suggests: " + (labels[a.llm_suggestion.cause] || str(a.llm_suggestion.cause)) + " (" + pct(a.llm_suggestion.confidence) + ")" }));
+    var list = el("ul");
+    (a.evidence || []).forEach(function (e) { list.appendChild(el("li", { text: (labels[e.cause] || e.cause) + " +" + e.weight + " [" + str(e.field_label) + "] " + str(e.snippet) })); });
+    (a.ignored_negated || []).forEach(function (e) { list.appendChild(el("li", { cls: "neg", text: "negated: " + str(e.phrase) + " — " + str(e.snippet) })); });
+    kids.push(el("details", null, [el("summary", { text: "Evidence trail (" + (a.evidence || []).length + ")" }), list]));
+    kids.push(el("div", { cls: "ep", text: str(a.epitaph) }));
+    return el("div", { cls: "cert" }, kids);
+  }
+})();
+</script>
+</body>
+</html>

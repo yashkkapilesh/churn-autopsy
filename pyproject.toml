@@ -1,0 +1,67 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "churn-autopsy"
+version = "0.1.0"
+description = "A cause-of-death certificate for every customer you lost: classify churned accounts with evidence and get a coroner's report."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "yashkkapilesh" }]
+keywords = ["churn", "customer-success", "product-management", "exit-survey", "saas", "retention", "cli"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Office/Business",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.urls]
+Homepage = "https://github.com/yashkkapilesh/churn-autopsy"
+Issues = "https://github.com/yashkkapilesh/churn-autopsy/issues"
+Changelog = "https://github.com/yashkkapilesh/churn-autopsy/blob/main/CHANGELOG.md"
+
+[project.scripts]
+churn-autopsy = "churn_autopsy.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/churn_autopsy"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/", "tests/", "README.md", "LICENSE", "CHANGELOG.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+"src/churn_autopsy/render_html.py" = ["E501"]  # embedded CSS
+
+[tool.ruff.lint.isort]
+known-first-party = ["churn_autopsy"]
+# tests/helpers.py puts src/ on sys.path, so it must be imported before churn_autopsy.
+known-third-party = ["helpers"]
