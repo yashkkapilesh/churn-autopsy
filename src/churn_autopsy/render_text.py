@@ -5,8 +5,9 @@ from __future__ import annotations
 import csv
 import io
 import json
+import textwrap
 
-from churn_autopsy.fmt import clean, md_cell, money, pct, prevent_label
+from churn_autopsy.fmt import clean, finding, long_date, md_cell, money, pct, prevent_label, verdict_label
 
 CSV_COLUMNS = [
     "label",
@@ -169,24 +170,80 @@ def render_markdown(report: dict) -> str:
     return "\n".join(out)
 
 
-def render_terminal(report: dict, top: int = 8) -> str:
+class Style:
+    """ANSI styling that collapses to plain text when colour is off (NO_COLOR, pipes)."""
+
+    def __init__(self, color: bool) -> None:
+        self.color = color
+
+    def _w(self, code: str, text: str) -> str:
+        return f"\033[{code}m{text}\033[0m" if self.color else text
+
+    def bold(self, text: str) -> str:
+        return self._w("1", text)
+
+    def dim(self, text: str) -> str:
+        return self._w("2", text)
+
+    def sig(self, text: str) -> str:
+        """Signature colour (security-paper green) for the headline number."""
+        return self._w("1;32", text)
+
+    def error(self, text: str) -> str:
+        return self._w("1;31", text)
+
+    def warn(self, text: str) -> str:
+        return self._w("33", text)
+
+
+TERMINAL_WIDTH = 80
+
+
+def _fit(text: str, width: int) -> str:
+    text = clean(text)
+    return text if len(text) <= width else text[: width - 1].rstrip() + "\u2026"
+
+
+def render_terminal(report: dict, top: int = 8, color: bool = False) -> str:
+    """Plain, aligned summary that fits 80 columns. ``color`` adds restrained ANSI styling."""
+    st = Style(color)
     s = report["summary"]
     t = s["totals"]
-    lines = [
-        f"churn-autopsy v{report['tool']['version']} — coroner's report for {report.get('source') or 'input'}",
-        f"{t['accounts']} accounts lost · {money(t['mrr'])}/mo MRR · "
-        f"{pct(t['preventable_share_mrr'])} preventable/possibly · {t['unknown_count']} unknown",
-        "",
-        f"{'CAUSE':<34}{'ACCTS':>6}{'LOST MRR':>12}{'SHARE':>8}  PREVENTABLE",
-    ]
-    for c in s["by_cause"][:top]:
-        lines.append(
-            f"{c['label'][:33]:<34}{c['count']:>6}{money(c['mrr']):>12}{pct(c['share_mrr']):>8}  "
-            f"{prevent_label(c['preventable'])}"
+    hero, rest = finding(t)
+    dot = "  \u00b7  "
+    meta = f"churn-autopsy {report['tool']['version']}{dot}coroner's report{dot}{long_date(report['generated_on'])}"
+    source = f"Source: {report.get('source') or 'input'}"
+    lines = [st.dim(_fit(meta, TERMINAL_WIDTH)), st.dim(_fit(source, TERMINAL_WIDTH)), ""]
+    lines.append(st.sig(hero) + " " + st.bold(_fit(rest, TERMINAL_WIDTH - len(hero) - 1)))
+    lines.extend(
+        textwrap.wrap(
+            f"{t['accounts']} accounts lost, {money(t['mrr'])} MRR a month ({money(t['arr'])} a year), "
+            f"{t['unknown_count']} undetermined.",
+            TERMINAL_WIDTH,
         )
+    )
     lines.append("")
+    cols = (30, 5, 9, 5, 20)  # cause, accounts, lost MRR, share, verdict: 77 columns with gaps
+    head = (
+        f"{'Cause of death':<{cols[0]}}  {'Accts':>{cols[1]}}  {'Lost MRR':>{cols[2]}}  {'Share':>{cols[3]}}  Verdict"
+    )
+    lines.append(st.bold(head))
+    lines.append(st.dim("  ".join("-" * c for c in cols)))
+    shown = [c for c in s["by_cause"] if c["count"]]
+    for c in shown[:top]:
+        lines.append(
+            f"{_fit(c['label'], cols[0]):<{cols[0]}}  {c['count']:>{cols[1]}}  {money(c['mrr']):>{cols[2]}}  "
+            f"{pct(c['share_mrr']):>{cols[3]}}  {verdict_label(c['preventable'])}"
+        )
+    if len(shown) > top:
+        more = len(shown) - top
+        lines.append(st.dim(f"+ {more} more {'cause' if more == 1 else 'causes'} in the full report"))
     top_quote = next((c for c in s["by_cause"] if c["quotes"]), None)
     if top_quote:
         q = top_quote["quotes"][0]
-        lines.append(f"Top quote ({top_quote['label']}): “{clean(q['text'])[:140]}” — {q['label']}")
+        lines.append("")
+        lines.append(st.bold(f"Top quote, {top_quote['label']}"))
+        body = textwrap.wrap(f"\u201c{clean(q['text'])}\u201d", TERMINAL_WIDTH - 2, max_lines=3, placeholder=" \u2026")
+        lines.extend("  " + b for b in body)
+        lines.append("  " + st.dim(f"{q['label']}, {q['field']}"))
     return "\n".join(lines) + "\n"

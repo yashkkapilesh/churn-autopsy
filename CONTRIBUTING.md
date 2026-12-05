@@ -26,7 +26,10 @@ If your change affects output, regenerate the committed examples:
 ```bash
 churn-autopsy analyze examples/plotline-churn.csv --config examples/plotline-config.json -o examples/output --date 2026-12-05
 churn-autopsy analyze examples/plotline-churn.csv --config examples/plotline-config.json --llm-dry-run > examples/llm-dry-run.json
+PYTHONPATH=src python scripts/build_web.py   # rebuild web/index.html (it embeds the example report)
 ```
+
+Visual changes: the shared colours, fonts and guilloche pattern live in `src/churn_autopsy/theme.py`; SVG text is measured and fitted by `src/churn_autopsy/textfit.py` so nothing overflows. The HTML report's CSS (`base_css()` in `render_html.py`) is also injected into the web viewer, so edit the viewer in `scripts/viewer_template.html` and rebuild. Check the report at 400px, 720px and 1280px wide, in light and dark mode.
 
 ## How to add or tune a rule
 

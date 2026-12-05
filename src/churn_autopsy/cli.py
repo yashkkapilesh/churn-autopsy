@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from importlib import resources
@@ -14,7 +15,7 @@ from churn_autopsy.analyze import Options, run
 from churn_autopsy.ingest import InputError, load_accounts, load_config, normalise_overrides, parse_accounts
 from churn_autopsy.render_html import render_html
 from churn_autopsy.render_svg import certificate_svg, summary_svg
-from churn_autopsy.render_text import render_csv, render_json, render_markdown, render_terminal
+from churn_autopsy.render_text import Style, render_csv, render_json, render_markdown, render_terminal
 from churn_autopsy.taxonomy import TaxonomyError, default_taxonomy_text, load_taxonomy
 
 EXIT_OK, EXIT_GATE, EXIT_USAGE = 0, 1, 2
@@ -155,6 +156,13 @@ def write_artifacts(report: dict, out: Path, certificates: bool = True) -> list[
     return written
 
 
+def use_color(stream) -> bool:
+    """Colour only on a real terminal, and never when NO_COLOR is set (https://no-color.org)."""
+    if os.environ.get("NO_COLOR") or os.environ.get("TERM") == "dumb":
+        return False
+    return bool(getattr(stream, "isatty", lambda: False)())
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
@@ -167,7 +175,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         return _run(args)
     except (InputError, TaxonomyError, OSError) as exc:
-        print(f"churn-autopsy: error: {exc}", file=sys.stderr)
+        print(f"churn-autopsy: {Style(use_color(sys.stderr)).error('error')}: {exc}", file=sys.stderr)
         return EXIT_USAGE
 
 
@@ -237,7 +245,7 @@ def _run(args: argparse.Namespace) -> int:
         print(f"wrote {len(paths)} files to {args.out}", file=sys.stderr)
 
     renderers = {
-        "text": render_terminal,
+        "text": lambda r: render_terminal(r, color=use_color(sys.stdout)),
         "json": render_json,
         "md": render_markdown,
         "html": render_html,
@@ -246,13 +254,18 @@ def _run(args: argparse.Namespace) -> int:
     sys.stdout.write(renderers[args.format](report))
 
     t = report["summary"]["totals"]
+    err = Style(use_color(sys.stderr))
     status = EXIT_OK
     if args.max_unknown is not None and t["unknown_share"] * 100 > args.max_unknown:
-        print(f"gate failed: {t['unknown_share'] * 100:.1f}% unknown > {args.max_unknown}%", file=sys.stderr)
+        print(
+            f"{err.error('gate failed')}: {t['unknown_share'] * 100:.1f}% unknown > {args.max_unknown}%",
+            file=sys.stderr,
+        )
         status = EXIT_GATE
     if args.max_preventable is not None and t["preventable_share_mrr"] * 100 > args.max_preventable:
         print(
-            f"gate failed: {t['preventable_share_mrr'] * 100:.1f}% preventable MRR > {args.max_preventable}%",
+            f"{err.error('gate failed')}: {t['preventable_share_mrr'] * 100:.1f}% preventable MRR "
+            f"> {args.max_preventable}%",
             file=sys.stderr,
         )
         status = EXIT_GATE

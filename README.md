@@ -1,6 +1,8 @@
 # churn-autopsy
 
-**A cause-of-death certificate for every customer you lost.** For PMs and CS leads who have hundreds of cancellation reasons sitting unread in exit surveys, tickets and CSM notes.
+Turns a CSV of churned customers into a cause-of-death certificate for each one and a coroner's report for the team. For PMs and CS leads with hundreds of cancellation reasons sitting unread in exit surveys, tickets and CSM notes.
+
+![Share card: 88% of lost MRR was preventable or possibly preventable, with the top causes by lost MRR](examples/output/summary-card.svg)
 
 [![CI](https://github.com/yashkkapilesh/churn-autopsy/actions/workflows/ci.yml/badge.svg)](https://github.com/yashkkapilesh/churn-autopsy/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -10,12 +12,11 @@
 
 Feed it a CSV of churned accounts. It classifies each one into a cause taxonomy (pricing, missing feature, bugs, never activated, competitor, budget, champion left, support, project ended, low usage), attaches the **verbatim evidence** that triggered the call, and rolls everything up into a **coroner's report**: causes by count and lost MRR, by plan and tenure, preventable vs. not, top quotes and next actions per cause. Plus an anonymized, darkly funny (but kind) **death certificate** for every account.
 
-<!-- Demo GIF: record with `vhs docs/demo.tape` (https://github.com/charmbracelet/vhs) -->
-![demo](docs/demo.gif)
+![The HTML coroner's report: the finding, key figures, the leading-cause stamp and the register of deaths by lost MRR](docs/report.png)
 
-| Certificate (one per account) | Shareable summary card |
-|---|---|
-| ![certificate](examples/output/certificates/account-a212.svg) | ![summary card](examples/output/summary-card.svg) |
+| One certificate per account |
+|---|
+| ![Certificate of churn for Account #A212: eloped with a competitor](examples/output/certificates/account-a212.svg) |
 
 ## What's New
 
@@ -45,28 +46,38 @@ churn-autopsy demo -o demo-output/
 PYTHONPATH=src python -m churn_autopsy demo
 ```
 
-Then open `autopsy/report.html` in a browser, or drop `autopsy/report.json` onto [`web/index.html`](web/index.html) (a single offline file) to filter and search the certificates.
+Then open `autopsy/report.html` in a browser. To filter and search the certificates, open [`web/index.html`](web/index.html) (a single offline file): it starts with the bundled example loaded, and you can open or drop your own `autopsy/report.json` on it.
 
 ## Sample output
 
 Real output of `churn-autopsy demo`:
 
 ```text
-churn-autopsy v0.1.0 — coroner's report for bundled example: Plotline (fictional SaaS), 40 churned accounts
-40 accounts lost · $28,610/mo MRR · 88% preventable/possibly · 1 unknown
+churn-autopsy 0.1.0  ·  coroner's report  ·  5 December 2026
+Source: bundled example: Plotline (fictional SaaS), 40 churned accounts
 
-CAUSE                              ACCTS    LOST MRR   SHARE  PREVENTABLE
-Switched to competitor                 6      $6,898     24%  Possibly
-Champion left / reorg                  3      $5,549     19%  Possibly
-Bugs / reliability                     3      $3,950     14%  Preventable
-Missing feature                        5      $2,768     10%  Preventable
-Project ended / seasonal               4      $2,389      8%  Not preventable
-Support quality                        2      $2,149      8%  Preventable
-Pricing / too expensive                2      $2,130      7%  Possibly
-Low usage / no longer needed           4      $1,367      5%  Possibly
+88% of lost MRR was preventable or possibly preventable
+40 accounts lost, $28,610 MRR a month ($343,320 a year), 1 undetermined.
 
-Top quote (Switched to competitor): “We switched to PlanHive because it includes portfolio dashboards out of the box.” — Account #9014
+Cause of death                  Accts   Lost MRR  Share  Verdict
+------------------------------  -----  ---------  -----  --------------------
+Switched to competitor              6     $6,898    24%  Possibly preventable
+Champion left / reorg               3     $5,549    19%  Possibly preventable
+Bugs / reliability                  3     $3,950    14%  Preventable
+Missing feature                     5     $2,768    10%  Preventable
+Project ended / seasonal            4     $2,389     8%  Not preventable
+Support quality                     2     $2,149     8%  Preventable
+Pricing / too expensive             2     $2,130     7%  Possibly preventable
+Low usage / no longer needed        4     $1,367     5%  Possibly preventable
++ 3 more causes in the full report
+
+Top quote, Switched to competitor
+  “We switched to PlanHive because it includes portfolio dashboards out of the
+  box.”
+  Account #9014, exit survey
 ```
+
+Colour is used only on a terminal (the headline number, in green) and is off when `NO_COLOR` is set or output is piped.
 
 And an excerpt of the generated [`report.md`](examples/output/report.md):
 
@@ -147,12 +158,12 @@ Repeat `--col tickets=T1 --col tickets=T2` to concatenate several columns into o
 
 | File | What |
 |---|---|
-| `report.html` | Self-contained coroner's report (no JS, strict CSP, all text escaped) with every certificate inline |
+| `report.html` | Self-contained coroner's report (no JS, strict CSP, all text escaped, embedded fonts, light and dark) with every certificate inline |
 | `report.md` | Markdown version with checkbox action items and a shields.io badge |
 | `report.json` | Everything, machine-readable (`schema: churn-autopsy/report@1`); the web viewer reads this |
 | `accounts.csv` | One row per account: primary/contributing cause, confidence, competitor, quote (formula-injection safe) |
 | `certificates/*.svg` | One death certificate per account, named by hashed label |
-| `summary-card.svg` | 1200x630 card for Slack, a deck, or a social post |
+| `summary-card.svg` | 1200x630 card for a README, Slack, a deck or a social post |
 
 README badge snippet (printed into `report.md`):
 
@@ -250,6 +261,8 @@ Custom taxonomy: `churn-autopsy taxonomy > my-taxonomy.json`, then edit. Add a c
 
 PRs welcome, especially new phrases and causes. See [CONTRIBUTING.md](CONTRIBUTING.md) for dev setup, tests, and how to add a rule. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). Security issues: see [SECURITY.md](SECURITY.md).
 
+The web viewer is built from `scripts/viewer_template.html` with `PYTHONPATH=src python scripts/build_web.py` (a test fails if `web/index.html` is stale). A terminal recording script for [vhs](https://github.com/charmbracelet/vhs) lives in [`docs/demo.tape`](docs/demo.tape).
+
 ## Part of the PM tools family
 
 Small, local-first, free tools for product people:
@@ -270,3 +283,5 @@ If churn-autopsy saved you an afternoon of reading exit surveys, a star helps ot
 ## License
 
 [MIT](LICENSE) © 2026 yashkkapilesh
+
+Reports, cards and certificates embed two fonts under the SIL Open Font License 1.1: [Schibsted Grotesk](src/churn_autopsy/assets/fonts/OFL-SchibstedGrotesk.txt) and [JetBrains Mono](src/churn_autopsy/assets/fonts/OFL-JetBrainsMono.txt). Their licences ship next to the font files in `src/churn_autopsy/assets/fonts/`.

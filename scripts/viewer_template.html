@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>churn-autopsy viewer</title>
+<!-- Built by scripts/build_web.py from scripts/viewer_template.html. Edit the template, then rebuild. -->
+<style>
+/*@FONTS@*/
+/*@BASE_CSS@*/
+.bar-top{background:var(--paper);border-bottom:1px solid var(--rule)}
+.bar-top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-top:12px;padding-bottom:12px}
+.bar-top .who{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;min-width:0}
+.bar-top .who b{font-weight:700}
+.bar-top .src{font-size:13px;color:var(--ink-2);overflow-wrap:anywhere}
+.btn{font-family:inherit;font-weight:600;font-size:16px;line-height:1;min-height:44px;padding:0 18px;border:1px solid var(--ink);border-radius:6px;background:var(--paper);
+  color:var(--ink);cursor:pointer;transition:background-color .15s ease}
+.btn:hover{background:var(--panel)}
+.btn:active{background:var(--rule)}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:var(--ink-2);border-color:var(--ink-2)}
+.btn.primary:active{background:var(--ink)}
+.err{display:none;margin:0;padding:12px max(5vw,16px);background:var(--paper);color:var(--stamp);font-weight:600;border-bottom:1px solid var(--rule)}
+.err.on{display:block}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.5fr);gap:16px;margin-bottom:16px}
+.controls label{display:grid;gap:6px;font-size:13px;color:var(--ink-2);min-width:0}
+.controls select,.controls input{font-family:inherit;font-size:16px;line-height:1.2;min-height:44px;padding:0 12px;border:1px solid var(--ink-2);border-radius:6px;
+  background:var(--paper);color:var(--ink);width:100%;min-width:0}
+.controls select:hover,.controls input:hover{border-color:var(--ink)}
+.count{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:24px;color:var(--ink-2)}
+.empty{grid-column:1 / -1;border:1px solid var(--rule);background:var(--panel);padding:32px;display:grid;gap:16px;justify-items:start}
+.drop-veil{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(220,239,226,.92);z-index:10;
+  outline:3px dashed var(--sec-ink);outline-offset:-16px;color:var(--sec-ink);font-size:24px;font-weight:700}
+:root[data-theme="dark"] .drop-veil{background:rgba(23,48,34,.94)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .drop-veil{background:rgba(23,48,34,.94)}}
+body.dragging .drop-veil{display:flex}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:860px){.controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.controls{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="bar-top"><div class="wrap">
+  <p class="who"><b>churn-autopsy viewer</b><span class="src" id="src-line">Loading the bundled example</span></p>
+  <p><button class="btn primary" id="open" type="button">Open report.json</button>
+  <input id="file" class="visually-hidden" type="file" accept=".json,application/json" tabindex="-1" aria-hidden="true"></p>
+</div></div>
+<p class="err" id="err" role="alert"></p>
+<div id="app"></div>
+<div class="drop-veil" aria-hidden="true">Drop report.json to open it</div>
+<script type="application/json" id="example-report">/*@EXAMPLE_JSON@*/</script>
+<script>
+"use strict";
+(function () {
+  var MAX_BYTES = 30 * 1024 * 1024;
+  var VERDICT = { preventable: "Preventable", possibly: "Possibly preventable", not_preventable: "Not preventable", unknown: "Undetermined" };
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var LOCKUP = ["churn-autopsy", "Part of the PM tools family", "github.com/yashkkapilesh/churn-autopsy"];
+  var app = document.getElementById("app"), err = document.getElementById("err");
+  var fileInput = document.getElementById("file"), srcLine = document.getElementById("src-line");
+
+  /** Build an element. Text goes through textContent only, never parsed as markup. */
+  function el(tag, attrs, children) {
+    var e = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v === null || v === undefined) return;
+      if (k === "text") e.textContent = v; else if (k === "cls") e.className = v; else e.setAttribute(k, v);
+    });
+    (children || []).forEach(function (c) { if (c) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function str(v) { return v === null || v === undefined ? "" : String(v); }
+  function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+  function money(v) { return "$" + Math.round(num(v)).toLocaleString("en-US"); }
+  function pct(v) { return Math.round(num(v) * 100) + "%"; }
+  function verdict(k) { return VERDICT[k] || str(k); }
+  function cssKey(k) { return /^[a-z_]+$/.test(str(k)) ? k : "unknown"; }
+  function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
+  function longDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str(iso));
+    if (!m || +m[2] < 1 || +m[2] > 12) return str(iso);
+    return (+m[3]) + " " + MONTHS[+m[2] - 1] + " " + m[1];
+  }
+  function shortDate(iso) {
+    if (!iso) return "";
+    var d = longDate(iso), p = d.split(" ");
+    return p.length === 3 && MONTHS.indexOf(p[1]) >= 0 ? p[0] + " " + p[1].slice(0, 3) + " " + p[2] : d;
+  }
+  function tenure(m) {
+    if (m === null || m === undefined || m === "") return "unknown";
+    m = num(m);
+    if (m < 1) return "< 1 month";
+    return m + " month" + (m === 1 ? "" : "s");
+  }
+  function registerNumber(a) {
+    var label = str(a.label);
+    return label.indexOf("#") >= 0 ? label.slice(label.lastIndexOf("#") + 1) : "row " + str(a.row || "?");
+  }
+
+  function stamp(title, label, foot) {
+    return el("div", { cls: "stamp", role: "img", "aria-label": title + ": " + label + ". " + foot }, [
+      el("span", null, [el("span", { cls: "k", text: title }), el("span", { cls: "v", text: label }), el("span", { cls: "k", text: foot })])
+    ]);
+  }
+
+  function band(d) {
+    var s = d.summary || {}, t = s.totals || {}, causes = s.by_cause || [], prev = s.preventability || {};
+    var lead = null;
+    causes.forEach(function (c) { if (!lead && c.label === t.headline_label) lead = c; });
+    var settings = d.settings || {};
+    var privacy = (settings.anonymized ? "anonymized" : "not anonymized") + (settings.redacted ? ", PII redacted" : "");
+    var head = el("div", { cls: "doc-head" }, [el("div", null, [
+      el("p", { cls: "meta" }, ["Coroner’s report · ", el("b", { text: str(d.source) || "input" }),
+        " · " + longDate(d.generated_on) + " · " + privacy]),
+      el("h1", null, [el("span", { cls: "hero", text: pct(t.preventable_share_mrr) }), " ",
+        el("span", { cls: "rest", text: "of lost MRR was preventable or possibly preventable" })])
+    ])]);
+    var lede = num(t.accounts) + " " + (num(t.accounts) === 1 ? "customer" : "customers") + " left, taking " + money(t.mrr) +
+      " of monthly revenue (" + money(t.arr) + " a year) with them.";
+    if (lead) lede += " The leading cause was “" + str(lead.label) + "”: " + money(lead.mrr) + " a month, " + pct(lead.share_mrr) + " of it.";
+    var saveable = num((prev.preventable || {}).count) + num((prev.possibly || {}).count);
+    var figs = el("dl", { cls: "figs" });
+    [[str(num(t.accounts)), "accounts lost"], [money(t.mrr), "MRR lost a month"], [String(saveable), "accounts preventable or possibly"],
+     [str(num(t.unknown_count)), "cause undetermined"]].forEach(function (f) {
+      figs.appendChild(el("div", null, [el("dt", { text: f[1] }), el("dd", { text: f[0] })]));
+    });
+    var row = el("div", { cls: "doc-row" }, [el("div", null, [el("p", { cls: "lede", text: lede }), figs])]);
+    if (lead) row.appendChild(stamp("Leading cause", str(lead.label), verdict(lead.preventable)));
+
+    var rows = causes.filter(function (c) { return num(c.count) > 0; }), max = 0;
+    rows.forEach(function (c) { if (num(c.mrr) > max) max = num(c.mrr); });
+    max = max || 1;
+    var legend = el("p", { cls: "legend" });
+    ["preventable", "possibly", "not_preventable", "unknown"].forEach(function (k) {
+      legend.appendChild(el("span", null, [el("i", { cls: "key " + k }), verdict(k)]));
+    });
+    var ol = el("ol", { cls: "reg" }, [el("li", { cls: "hdr", "aria-hidden": "true" }, [
+      el("span", { cls: "cause", text: "Cause of death" }), el("span", { cls: "h-track", text: "Lost MRR a month" }),
+      el("span", { cls: "amt n", text: "Amount" }), el("span", { cls: "accts n", text: "Accounts" }), el("span", { cls: "verdict-cell", text: "Verdict" })])]);
+    rows.forEach(function (c) {
+      var bar = el("i", { cls: "bar " + cssKey(c.preventable) });
+      bar.style.width = Math.max(0.4, 100 * num(c.mrr) / max).toFixed(1) + "%";
+      ol.appendChild(el("li", null, [
+        el("span", { cls: "cause" }, [el("b", { text: str(c.label) }), el("small", { text: "Certified as “" + str(c.certificate_cause) + "”" })]),
+        el("span", { cls: "track" }, [bar]),
+        el("span", { cls: "amt n", text: money(c.mrr) }),
+        el("span", { cls: "accts n", text: plural(num(c.count), "account", "accounts") }),
+        el("span", { cls: "verdict-cell" }, [el("span", { cls: "verdict " + cssKey(c.preventable), text: verdict(c.preventable) })])
+      ]));
+    });
+    var reg = el("section", { cls: "register", "aria-labelledby": "reg-title" }, [
+      el("div", { cls: "reg-head" }, [el("h2", { id: "reg-title", text: "Register of deaths, by lost MRR" }), legend]), ol]);
+    return el("header", { cls: "doc" }, [el("div", { cls: "edge", "aria-hidden": "true" }),
+      el("div", { cls: "wrap" }, [head, row, reg]), el("div", { cls: "edge bottom", "aria-hidden": "true" })]);
+  }
+
+  function field(cls, k, v) {
+    return el("div", { cls: "f " + cls }, [el("span", { cls: "k", text: k }), el("span", { cls: "v", text: v })]);
+  }
+
+  function certificate(a, labels, version) {
+    var evidence = a.quote ? "“" + str(a.quote) + "”" : ((a.signals || []).join("; ") || "No verbatim evidence on file.");
+    var grid = el("div", { cls: "cert-grid" }, [
+      field("name", "Name of the deceased", str(a.label)),
+      field("", "Plan", str(a.plan) || "Not recorded"),
+      field("", "Monthly value", money(a.mrr) + " a month"),
+      field("", "Time as a customer", tenure(a.tenure_months)),
+      field("", "Date of departure", shortDate(a.cancel_date) || "Not recorded"),
+      field("", "Last seen", shortDate(a.last_login) || "Not recorded"),
+      el("div", { cls: "cause-block" }, [el("div", null, [
+        field("cause", "Immediate cause of death", str(a.certificate_cause)),
+        field("contrib", "Contributing causes", (a.contributing_labels || []).join(", ") || "None recorded")]),
+        stamp("Coroner’s finding", str(a.primary_label), verdict(a.preventable))]),
+      field("full", "Evidence on file", evidence),
+      field("wide", "Warning signs", (a.signals || []).join("; ") || "None in the data"),
+      field("", "Confidence", pct(a.confidence) + ", " + str(a.confidence_label)),
+      field("full", "Coroner’s remarks", str(a.epitaph))
+    ]);
+    var kids = [
+      el("div", { cls: "cert-top" }, [el("h3", { text: "Certificate of churn" }), el("span", { cls: "cert-no", text: "№ " + registerNumber(a) })]),
+      el("p", { cls: "cert-office", text: "Office of the churn coroner. Issued with kindness, filed for learning." }), grid];
+    if (a.llm_suggestion) {
+      var sug = a.llm_suggestion;
+      kids.push(el("p", { cls: "cert-foot" }, [el("span", { cls: "llm", text: "LLM suggests" }),
+        " " + (labels[sug.cause] || str(sug.cause)) + " (" + pct(sug.confidence) + "), a separate opinion, not the certified cause."]));
+    }
+    var trail = el("ul");
+    (a.evidence || []).forEach(function (e) {
+      trail.appendChild(el("li", null, [(labels[e.cause] || str(e.cause)) + " +" + str(e.weight) + " ",
+        el("span", { cls: "mono", text: str(e.field_label) }), ": " + str(e.snippet)]));
+    });
+    (a.ignored_negated || []).forEach(function (e) {
+      trail.appendChild(el("li", { cls: "neg", text: "Negated: " + str(e.phrase) + ": " + str(e.snippet) }));
+    });
+    if (trail.childNodes.length) kids.push(el("details", null, [el("summary", { text: "Evidence trail (" + (a.evidence || []).length + ")" }), trail]));
+    kids.push(el("p", { cls: "cert-foot", text: "Certified by churn-autopsy " + str(version) + ". Deterministic rules. Not a legal document." }));
+    return el("article", { cls: "cert", "aria-label": "Certificate of churn for " + str(a.label) }, [el("div", { cls: "cert-in" }, kids)]);
+  }
+
+  function select(label, options) {
+    var s = el("select");
+    options.forEach(function (o) { s.appendChild(el("option", { value: o[0], text: o[1] })); });
+    return [el("label", null, [label, s]), s];
+  }
+
+  function render(d, isExample) {
+    app.textContent = "";
+    var s = d.summary || {}, labels = {}, accounts = Array.isArray(d.accounts) ? d.accounts : [];
+    (d.taxonomy || []).forEach(function (c) { labels[c.id] = c.label; });
+    srcLine.textContent = isExample
+      ? "Example: the bundled Plotline report (fictional SaaS, 40 churned accounts). Open or drop your own report.json."
+      : "Showing " + (str(d.source) || "your report") + ". Everything stays in this tab.";
+    app.appendChild(band(d));
+
+    var causeSel = select("Cause", [["", "All causes"]].concat((s.by_cause || []).filter(function (c) { return num(c.count) > 0; })
+      .map(function (c) { return [str(c.id), str(c.label) + " (" + num(c.count) + ")"]; })));
+    var planSel = select("Plan", [["", "All plans"]].concat((s.by_plan || []).map(function (b) { return [str(b.name), str(b.name) + " (" + num(b.count) + ")"]; })));
+    var verdictSel = select("Verdict", [["", "All verdicts"]].concat(Object.keys(VERDICT).map(function (k) { return [k, VERDICT[k]]; })));
+    var search = el("input", { type: "search", placeholder: "Words in a quote or remark", autocomplete: "off" });
+    var searchLabel = el("label", null, ["Search", search]);
+    var countText = el("span", { "aria-live": "polite" });
+    var clear = el("button", { cls: "btn", type: "button", text: "Clear filters" });
+    var grid = el("div", { cls: "certs" });
+    var main = el("main", { cls: "wrap" }, [el("section", null, [
+      el("div", { cls: "sec-head" }, [el("h2", { text: "Certificates of churn" }),
+        el("p", { text: "One per account. The humour is aimed at the product and the situation, never at the customer." })]),
+      el("div", { cls: "controls" }, [causeSel[0], planSel[0], verdictSel[0], searchLabel]),
+      el("p", { cls: "count" }, [countText, clear]), grid])]);
+    app.appendChild(main);
+    app.appendChild(el("footer", { cls: "lockup wrap" }, [
+      el("p", { cls: "line" }, [el("b", { text: LOCKUP[0] }), el("span", { text: LOCKUP[1] }), el("span", { text: LOCKUP[2] })]),
+      el("p", { cls: "note", text: "This viewer runs entirely in your browser: no server, no network, no CDN. Files you open are never uploaded." })]));
+
+    function draw() {
+      grid.textContent = "";
+      var q = search.value.trim().toLowerCase(), shown = 0;
+      accounts.forEach(function (a) {
+        if (causeSel[1].value && a.primary_cause !== causeSel[1].value) return;
+        if (planSel[1].value && a.plan !== planSel[1].value) return;
+        if (verdictSel[1].value && a.preventable !== verdictSel[1].value) return;
+        if (q && [a.label, a.quote, a.primary_label, a.certificate_cause, a.epitaph].map(str).join(" ").toLowerCase().indexOf(q) === -1) return;
+        grid.appendChild(certificate(a, labels, (d.tool || {}).version));
+        shown++;
+      });
+      var filtered = causeSel[1].value || planSel[1].value || verdictSel[1].value || q;
+      countText.textContent = "Showing " + shown + " of " + accounts.length + " certificates";
+      clear.hidden = !filtered || !shown;
+      if (!shown) {
+        var again = el("button", { cls: "btn", type: "button", text: "Clear filters" });
+        again.addEventListener("click", reset);
+        grid.appendChild(el("div", { cls: "empty" }, [el("p", { text: accounts.length ? "No certificates match these filters." : "This report has no accounts." }), accounts.length ? again : null]));
+      }
+    }
+    function reset() { causeSel[1].value = ""; planSel[1].value = ""; verdictSel[1].value = ""; search.value = ""; draw(); }
+    [causeSel[1], planSel[1], verdictSel[1]].forEach(function (x) { x.addEventListener("change", draw); });
+    search.addEventListener("input", draw);
+    clear.addEventListener("click", reset);
+    draw();
+  }
+
+  function showError(msg) { err.textContent = msg; err.classList.add("on"); }
+  function accept(data, isExample) {
+    if (!data || typeof data.schema !== "string" || data.schema.indexOf("churn-autopsy/report@") !== 0 || !data.summary) {
+      showError("That file is not a churn-autopsy report.json. Run churn-autopsy analyze your.csv -o DIR and open DIR/report.json.");
+      return;
+    }
+    err.classList.remove("on");
+    render(data, isExample);
+    window.scrollTo(0, 0);
+  }
+  function load(f) {
+    if (!f) return;
+    if (f.size > MAX_BYTES) { showError("That file is larger than 30 MB, which is too big for a report.json."); return; }
+    var r = new FileReader();
+    r.onload = function () {
+      var data;
+      try { data = JSON.parse(r.result); } catch (e) { showError("That file is not valid JSON, so it cannot be a report.json."); return; }
+      accept(data, false);
+    };
+    r.onerror = function () { showError("The file could not be read. Try opening it again."); };
+    r.readAsText(f);
+  }
+
+  document.getElementById("open").addEventListener("click", function () { fileInput.click(); });
+  fileInput.addEventListener("change", function () { load(fileInput.files[0]); fileInput.value = ""; });
+  var depth = 0;
+  document.addEventListener("dragenter", function (e) { e.preventDefault(); depth++; document.body.classList.add("dragging"); });
+  document.addEventListener("dragover", function (e) { e.preventDefault(); });
+  document.addEventListener("dragleave", function () { depth = Math.max(0, depth - 1); if (!depth) document.body.classList.remove("dragging"); });
+  document.addEventListener("drop", function (e) {
+    e.preventDefault(); depth = 0; document.body.classList.remove("dragging");
+    if (e.dataTransfer && e.dataTransfer.files.length) load(e.dataTransfer.files[0]);
+  });
+
+  try { accept(JSON.parse(document.getElementById("example-report").textContent), true); }
+  catch (e) { srcLine.textContent = "Open or drop a report.json to begin."; }
+})();
+</script>
+</body>
+</html>

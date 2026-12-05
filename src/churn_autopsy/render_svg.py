@@ -1,199 +1,221 @@
-"""SVG renderers: per-account death certificates and a shareable summary card.
+"""SVG renderers: per-account death certificates and the 1200x630 share card.
 
-Self-contained SVG: system fonts only, no external images, every user-derived
-string escaped.
+Self-contained SVG: the embedded font is a data URI, there are no external
+images, every user-derived string is escaped, and every string is measured
+(see :mod:`churn_autopsy.textfit`) so nothing can overflow its box.
 """
 
 from __future__ import annotations
 
-from churn_autopsy.fmt import esc, money, pct, prevent_label, tenure_text, wrap
+from churn_autopsy import theme as T
+from churn_autopsy.fmt import esc, finding, long_date, money, pct, short_date, tenure_text, verdict_label
+from churn_autopsy.textfit import ellipsize, fit_text, text_width, wrap_width
 
-SERIF = "Georgia, 'Times New Roman', Times, serif"
-SANS = "-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif"
-INK = "#2b2118"
-PAPER = "#f7f1e3"
-ACCENT = "#7a1f1f"
-MUTED = "#6b5b4b"
-
-PALETTE = ["#b8473d", "#c98a3a", "#5d7f9e", "#6d8f5e", "#8a6aa8", "#3f8f8a", "#a0705a", "#7d7d7d"]
+FAMILY_LOCKUP = ("churn-autopsy", "Part of the PM tools family", "github.com/yashkkapilesh/churn-autopsy")
 
 
-def _text(
+def _style(embed_fonts: bool) -> str:
+    fonts = T.font_face_css() if embed_fonts else ""
+    return f"<style>{fonts}text{{font-family:{T.SANS}}}</style>"
+
+
+def _t(
     x: float,
     y: float,
     s: str,
-    size: int = 14,
-    weight: str = "normal",
-    fill: str = INK,
-    family: str = SERIF,
+    size: float,
+    weight: int = 400,
+    fill: str = T.INK,
     anchor: str = "start",
-    style: str = "normal",
-    spacing: float = 0,
+    tracking: float = 0,
 ) -> str:
-    ls = f' letter-spacing="{spacing}"' if spacing else ""
-    st = f' font-style="{style}"' if style != "normal" else ""
+    ls = f' letter-spacing="{tracking}em"' if tracking else ""
+    a = f' text-anchor="{anchor}"' if anchor != "start" else ""
+    attrs = f'x="{x:.1f}" y="{y:.1f}" font-size="{size:g}" font-weight="{weight}" fill="{fill}"{a}{ls}'
+    return f"<text {attrs}>{esc(s)}</text>"
+
+
+def _dotted(x1: float, x2: float, y: float) -> str:
     return (
-        f'<text x="{x}" y="{y}" font-family="{SERIF if family == SERIF else SANS}" font-size="{size}" '
-        f'font-weight="{weight}" fill="{fill}" text-anchor="{anchor}"{st}{ls}>{esc(s)}</text>'
+        f'<line x1="{x1:.1f}" y1="{y:.1f}" x2="{x2:.1f}" y2="{y:.1f}" stroke="{T.INK_2}" stroke-width="1.2" '
+        'stroke-linecap="round" stroke-dasharray="0.1 4"/>'
     )
 
 
-def certificate_svg(acc: dict, tool_version: str = "") -> str:
-    """Render one account's 'certificate of churn' as an SVG string (720x460)."""
-    w, h = 720, 460
+def register_number(acc: dict) -> str:
+    """'Account #A212' -> 'A212'; with --show-names fall back to the CSV row."""
+    label = str(acc.get("label") or "")
+    if "#" in label:
+        return label.rsplit("#", 1)[1]
+    return f"row {acc.get('row', '?')}"
+
+
+def certificate_svg(acc: dict, tool_version: str = "", embed_fonts: bool = True) -> str:
+    """One account's certificate of churn as a standalone SVG (800x640)."""
+    w, h = 800, 640
+    x0, x1 = 64, 736
     out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
-        f'role="img" aria-label="{esc("Certificate of churn for " + acc["label"])}">',
-        f"<title>{esc('Certificate of churn: ' + acc['label'])}</title>",
-        f'<rect width="{w}" height="{h}" fill="{PAPER}"/>',
-        f'<rect x="10" y="10" width="{w - 20}" height="{h - 20}" fill="none" stroke="{INK}" stroke-width="3"/>',
-        f'<rect x="18" y="18" width="{w - 36}" height="{h - 36}" fill="none" stroke="{INK}" stroke-width="1"/>',
-        # little headstone, top right
-        f'<path d="M612 112 v-44 a28 28 0 0 1 56 0 v44 z" fill="#d9d0bd" stroke="{INK}" stroke-width="1.5"/>',
-        '<rect x="604" y="110" width="72" height="8" fill="#a99f8a"/>',
-        _text(640, 82, "RIP", 13, "bold", INK, anchor="middle", spacing=1),
-        _text(640, 99, acc["label"].replace("Account ", ""), 10, "normal", MUTED, anchor="middle"),
-        _text(w / 2, 52, "CERTIFICATE OF CHURN", 26, "bold", INK, anchor="middle", spacing=4),
-        _text(
-            w / 2,
-            72,
-            "Office of the Churn Coroner · issued with kindness, filed for learning",
-            11,
-            "normal",
-            MUTED,
-            anchor="middle",
-            style="italic",
-        ),
-        f'<line x1="40" y1="88" x2="590" y2="88" stroke="{INK}" stroke-width="0.8"/>',
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" '
+        f'aria-label="{esc("Certificate of churn for " + str(acc["label"]))}">',
+        f"<title>{esc('Certificate of churn: ' + str(acc['label']))}</title>",
+        f"<defs>{_style(embed_fonts)}{T.guilloche_pattern()}</defs>",
+        T.frame_svg(w, h, inset=22),
     ]
-    y = 116
+    num = "№ " + register_number(acc)
+    num_size, _ = fit_text(num, 200, 24, 14, 700)
+    num_w = text_width(num, num_size, 700)
+    out.append(_t(x1, 82, ellipsize(num, 200, num_size, 700), num_size, 700, anchor="end"))
+    out.append(
+        _t(x0, 82, ellipsize("Certificate of churn", x1 - x0 - num_w - 24, 32, 800, -0.02), 32, 800, tracking=-0.02)
+    )
+    out.append(_t(x0, 106, "Office of the churn coroner. Issued with kindness, filed for learning.", 13, 400, T.INK_2))
+    out.append(f'<rect x="{x0}" y="118" width="{x1 - x0}" height="2" fill="{T.INK}"/>')
+    out.append(f'<rect x="{x0}" y="123" width="{x1 - x0}" height="0.8" fill="{T.INK}"/>')
 
-    def field(label: str, value: str, size: int = 16, weight: str = "normal", fill: str = INK) -> None:
-        nonlocal y
-        out.append(_text(40, y, label.upper(), 10, "bold", MUTED, family=SANS, spacing=1.2))
-        out.append(_text(200, y, value, size, weight, fill))
-        y += 26
+    def field(
+        x: float,
+        y: float,
+        width: float,
+        label: str,
+        value: str,
+        size: float = 18,
+        weight: int = 500,
+        min_size: float = 13,
+        fill: str = T.INK,
+    ) -> None:
+        out.append(_t(x, y, label, 13, 400, T.INK_2))
+        fs, lines = fit_text(value, width - 8, size, min_size, weight, 1)
+        out.append(_t(x, y + 24, lines[0], fs, weight, fill))
+        out.append(_dotted(x, x + width - 16, y + 34))
 
-    field("Deceased", acc["label"], 17, "bold")
-    plan_bits = f"{acc['plan']} plan · {money(acc['mrr'])}/mo"
-    field("Plan", plan_bits)
-    tenure = tenure_text(acc.get("tenure_months"))
-    if acc.get("cancel_date"):
-        tenure += f" · departed {acc['cancel_date']}"
-    field("Tenure", tenure)
-    field("Cause of death", acc["certificate_cause"], 18, "bold", ACCENT)
-    out.append(_text(200, y - 8, f"({acc['primary_label']})", 12, "normal", MUTED, style="italic"))
-    y += 14
-    contrib = ", ".join(acc.get("contributing_labels") or []) or "none recorded"
-    field("Contributing", wrap(contrib, 58, 1)[0], 14)
+    cols = (x0, 304, 520)
+    widths = (cols[1] - cols[0], cols[2] - cols[1], x1 - cols[2] + 16)
+    y = 150
+    field(cols[0], y, widths[0], "Name of the deceased", str(acc["label"]), 19, 700)
+    field(cols[1], y, widths[1], "Plan", str(acc.get("plan") or "Not recorded"))
+    field(cols[2], y, widths[2], "Monthly value", f"{money(acc['mrr'])} a month")
+    y += 62
+    field(cols[0], y, widths[0], "Time as a customer", tenure_text(acc.get("tenure_months")))
+    field(cols[1], y, widths[1], "Date of departure", short_date(acc.get("cancel_date")) or "Not recorded")
+    field(cols[2], y, widths[2], "Last seen", short_date(acc.get("last_login")) or "Not recorded")
 
-    quote = acc.get("quote") or (acc.get("signals") or [""])[0]
-    out.append(_text(40, y, "EVIDENCE", 10, "bold", MUTED, family=SANS, spacing=1.2))
-    if quote:
-        lines = wrap(f"“{quote}”" if acc.get("quote") else quote, 62, 3)
-        for i, line in enumerate(lines):
-            out.append(
-                _text(200, y + i * 19, line, 14, "normal", INK, style="italic" if acc.get("quote") else "normal")
-            )
-        y += 19 * len(lines) + 8
-    else:
-        out.append(_text(200, y, "No verbatim evidence on file.", 14, "normal", MUTED, style="italic"))
-        y += 27
+    # Immediate cause: the certificate wording, large; the taxonomy label goes on the stamp.
+    y += 62
+    cause_w = 400
+    out.append(_t(x0, y, "Immediate cause of death", 13, 400, T.INK_2))
+    fs, lines = fit_text(str(acc["certificate_cause"]), cause_w, 26, 17, 800, 1, -0.01)
+    out.append(_t(x0, y + 32, lines[0], fs, 800, tracking=-0.01))
+    out.append(_dotted(x0, x0 + cause_w, y + 44))
+    y += 68
+    contrib = ", ".join(acc.get("contributing_labels") or []) or "None recorded"
+    field(x0, y, cause_w + 16, "Contributing causes", contrib, 16, 500)
+    out.append(
+        T.stamp_svg(620, 322, 216, "Coroner’s finding", str(acc["primary_label"]), verdict_label(acc["preventable"]))
+    )
 
-    signals = "; ".join(acc.get("signals") or []) or "none in the data"
-    field("Warning signs", wrap(signals, 62, 1)[0], 14)
+    y += 62
+    out.append(_t(x0, y, "Evidence on file", 13, 400, T.INK_2))
+    quote = acc.get("quote")
+    text = f"“{quote}”" if quote else ("; ".join(acc.get("signals") or []) or "No verbatim evidence on file.")
+    lines = wrap_width(text, x1 - x0, 16, 400, 2)
+    for i, line in enumerate(lines):
+        out.append(_t(x0, y + 24 + i * 22, line, 16, 400))
+    out.append(_dotted(x0, x1, y + 56))
 
-    conf = f"{pct(acc['confidence'])} ({acc['confidence_label']})"
-    out.append(_text(40, y, "PREVENTABLE", 10, "bold", MUTED, family=SANS, spacing=1.2))
-    out.append(_text(200, y, prevent_label(acc["preventable"]), 14, "bold"))
-    out.append(_text(400, y, "CONFIDENCE", 10, "bold", MUTED, family=SANS, spacing=1.2))
-    out.append(_text(490, y, conf, 14, "bold"))
+    y += 82
+    signs = "; ".join(acc.get("signals") or []) or "None in the data"
+    field(x0, y, 456, "Warning signs", signs, 15, 400)
+    field(cols[2], y, widths[2], "Confidence", f"{pct(acc['confidence'])}, {acc['confidence_label']}", 15, 600)
 
-    out.append(f'<line x1="40" y1="{h - 74}" x2="{w - 40}" y2="{h - 74}" stroke="{INK}" stroke-width="0.8"/>')
-    for i, line in enumerate(wrap(acc.get("epitaph") or "", 80, 2)):
-        out.append(_text(w / 2, h - 52 + i * 18, line, 14, "normal", INK, anchor="middle", style="italic"))
-    footer = "Certified by churn-autopsy"
-    if tool_version:
-        footer += f" v{tool_version}"
-    footer += " · deterministic rules · not a legal document · no customers were blamed"
-    out.append(_text(w / 2, h - 22, footer, 9, "normal", MUTED, family=SANS, anchor="middle"))
+    y += 58
+    out.append(_t(x0, y, "Coroner’s remarks", 13, 400, T.INK_2))
+    fs, lines = fit_text(str(acc.get("epitaph") or ""), x1 - x0, 16, 13, 500, 1)
+    out.append(_t(x0, y + 24, lines[0], fs, 500))
+
+    foot = "Certified by churn-autopsy" + (f" {tool_version}" if tool_version else "")
+    foot += ". Deterministic rules. Not a legal document. No customer was blamed."
+    out.append(_t(x0, h - 40, ellipsize(foot, x1 - x0, 13), 13, 400, T.INK_2))
     out.append("</svg>")
     return "\n".join(out) + "\n"
+
+
+def _bar(x: float, y: float, width: float, height: float, verdict: str) -> str:
+    """A register bar: red for preventable, red hatch for possibly, ink for the rest."""
+    if verdict == "preventable":
+        return f'<rect x="{x:.1f}" y="{y:.1f}" width="{width:.1f}" height="{height}" fill="{T.STAMP}"/>'
+    if verdict == "possibly":
+        return (
+            f'<rect x="{x:.1f}" y="{y:.1f}" width="{width:.1f}" height="{height}" fill="url(#hatch)"/>'
+            f'<rect x="{x + 0.75:.1f}" y="{y + 0.75:.1f}" width="{max(0.5, width - 1.5):.1f}" height="{height - 1.5}" '
+            f'fill="none" stroke="{T.STAMP}" stroke-width="1.5"/>'
+        )
+    return f'<rect x="{x:.1f}" y="{y:.1f}" width="{width:.1f}" height="{height}" fill="{T.INK}"/>'
 
 
 def summary_svg(report: dict) -> str:
-    """Render a 1200x630 shareable summary card of the coroner's report."""
-    w, h = 1200, 630
+    """The 1200x630 share card: the finding, the register of top causes and the coroner's stamp."""
+    w, h, m = 1200, 630, 64
     s = report["summary"]
     t = s["totals"]
-    bg, fg, sub = "#1e1a1d", "#f4ede1", "#b9ab98"
+    hero, rest = finding(t)
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" '
-        f'aria-label="Churn autopsy coroner\'s report summary">',
-        "<title>Churn autopsy: coroner's report</title>",
-        f'<rect width="{w}" height="{h}" fill="{bg}"/>',
-        f'<rect x="16" y="16" width="{w - 32}" height="{h - 32}" fill="none" stroke="#4a3f3a" stroke-width="2"/>',
-        _text(60, 92, "CORONER'S REPORT", 44, "bold", fg, spacing=5),
-        _text(
-            60,
-            132,
-            f"{t['accounts']} customers lost · {money(t['mrr'])}/mo MRR · "
-            f"{pct(t['preventable_share_mrr'])} of it preventable or possibly preventable",
-            22,
-            "normal",
-            sub,
-        ),
+        f'aria-label="{esc(f"Churn autopsy: {hero} {rest}")}">',
+        f"<title>{esc(f'Churn autopsy: {hero} {rest}')}</title>",
+        f"<defs>{_style(True)}{T.guilloche_pattern()}{T.hatch_pattern()}</defs>",
+        T.frame_svg(w, h, inset=20),
     ]
-    causes = [c for c in s["by_cause"] if c["mrr"] > 0 or c["count"] > 0][:7]
+    date = long_date(report.get("generated_on"))
+    date_w = text_width(date, 20, 500)
+    meta = f"Coroner’s report · {report.get('source') or 'input'}"
+    out.append(_t(m, 92, ellipsize(meta, w - 2 * m - date_w - 32, 20, 600), 20, 600, T.INK_2))
+    out.append(_t(w - m, 92, date, 20, 500, T.INK_2, anchor="end"))
+
+    # Finding: hero number, then the sentence beside it (baselines aligned to the hero).
+    hero_size, base = 150, 236
+    hero_w = text_width(hero, hero_size, 900, -0.03)
+    out.append(_t(m - 6, base, hero, hero_size, 900, tracking=-0.03))
+    rx = m + hero_w + 24
+    fs, lines = fit_text(rest, w - m - rx, 52, 34, 800, 2, -0.02)
+    lh = fs * 1.08
+    for i, line in enumerate(lines):
+        out.append(_t(rx, base - (len(lines) - 1 - i) * lh, line, fs, 800, tracking=-0.02))
+
+    # The register: top causes by lost MRR, ruled like a ledger.
+    left, right = m, 792
+    top = 296
+    out.append(_t(left, top, "Cause of death, by lost MRR", 16, 600, T.INK_2))
+    out.append(_t(right, top, "A month", 16, 600, T.INK_2, anchor="end"))
+    out.append(f'<rect x="{left}" y="{top + 12}" width="{right - left}" height="1.5" fill="{T.INK}"/>')
+    causes = [c for c in s["by_cause"] if c["count"]][:5]
     max_mrr = max((c["mrr"] for c in causes), default=0) or 1
-    y = 190
-    bar_x, bar_w = 430, 560
-    out.append(
-        _text(bar_x, 178, "bar = lost MRR per month \u00b7 number = accounts", 14, "normal", "#8c7f70", family=SANS)
-    )
+    label_w, bar_x, bar_max = 292, 376, 300
+    pitch = 46
     for i, c in enumerate(causes):
-        color = PALETTE[i % len(PALETTE)]
-        bw = max(4, round(bar_w * c["mrr"] / max_mrr))
-        out.append(_text(bar_x - 16, y + 24, c["label"], 20, "normal", fg, family=SANS, anchor="end"))
-        out.append(f'<rect x="{bar_x}" y="{y + 6}" width="{bw}" height="26" rx="3" fill="{color}"/>')
-        out.append(_text(bar_x + bw + 12, y + 26, f"{money(c['mrr'])} · {c['count']}", 18, "normal", sub, family=SANS))
-        y += 50
-    out.append(
-        _text(
-            60,
-            h - 50,
-            "churn-autopsy · a cause-of-death certificate for every customer you lost",
-            18,
-            "normal",
-            sub,
-            family=SANS,
-        )
-    )
-    out.append(
-        _text(w - 60, h - 50, f"generated {report['generated_on']}", 16, "normal", "#8c7f70", family=SANS, anchor="end")
-    )
+        y = top + 12 + i * pitch
+        out.append(_t(left, y + 31, ellipsize(c["label"], label_w, 21, 600), 21, 600))
+        bw = max(3, bar_max * c["mrr"] / max_mrr)
+        out.append(_bar(bar_x, y + 14, bw, 20, c["preventable"]))
+        out.append(_t(right, y + 31, money(c["mrr"]), 21, 700, anchor="end"))
+        out.append(f'<rect x="{left}" y="{y + pitch}" width="{right - left}" height="1" fill="{T.RULE}"/>')
+
+    # The stamp and the totals, right column.
+    col_x, col_w = 840, w - m - 840
+    cx = col_x + col_w / 2
+    lead = t.get("headline_label") or "Undetermined"
+    lead_verdict = next((c["preventable"] for c in s["by_cause"] if c["label"] == lead), "unknown")
+    out.append(T.stamp_svg(cx, 372, col_w - 16, "Leading cause", lead, verdict_label(lead_verdict), -5, label_size=24))
+    out.append(_t(col_x, 488, f"{t['accounts']} accounts lost", 21, 700))
+    out.append(_t(col_x, 516, f"{money(t['mrr'])} MRR a month", 21, 700))
+    out.append(_t(col_x, 546, "Red: preventable. Hatched: possibly.", 15, 400, T.INK_2))
+
+    # Footer lockup.
+    name, family, url = FAMILY_LOCKUP
+    fy = h - 40
+    nx = m + text_width(name, 20, 700) + 16
+    fx = nx + text_width(family, 20, 400) + 16
+    out.append(_t(m, fy, name, 20, 700))
+    out.append(_t(nx, fy, family, 20, 400, T.INK_2))
+    out.append(_t(fx, fy, url, 20, 400, T.INK_2))
     out.append("</svg>")
     return "\n".join(out) + "\n"
-
-
-def bar_chart_svg(rows: list[tuple[str, float, str]], width: int = 640, value_fmt=money) -> str:
-    """Small inline horizontal bar chart used inside the HTML report. rows = (label, value, note)."""
-    bar_h, gap, label_w = 22, 10, 230
-    h = max(1, len(rows)) * (bar_h + gap) + 10
-    max_v = max((v for _, v, _ in rows), default=0) or 1
-    out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 {width} {h}" role="img" '
-        f'aria-label="bar chart" style="max-width:{width}px">'
-    ]
-    for i, (label, value, note) in enumerate(rows):
-        y = 5 + i * (bar_h + gap)
-        bw = max(2, round((width - label_w - 140) * value / max_v))
-        out.append(_text(label_w - 10, y + 16, label, 13, "normal", INK, family=SANS, anchor="end"))
-        out.append(
-            f'<rect x="{label_w}" y="{y}" width="{bw}" height="{bar_h}" rx="3" fill="{PALETTE[i % len(PALETTE)]}"/>'
-        )
-        out.append(
-            _text(label_w + bw + 8, y + 16, f"{value_fmt(value)} {note}".strip(), 12, "normal", MUTED, family=SANS)
-        )
-    out.append("</svg>")
-    return "\n".join(out)

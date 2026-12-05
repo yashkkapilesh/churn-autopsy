@@ -57,3 +57,54 @@ def tenure_text(months: float | None) -> str:
     if months < 1:
         return "< 1 month"
     return f"{months:g} month" + ("" if months == 1 else "s")
+
+
+_MONTHS = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+]
+
+
+def long_date(iso: str | None) -> str:
+    """'2026-12-05' -> '5 December 2026' (returns the input unchanged if it is not an ISO date)."""
+    try:
+        y, m, d = (int(p) for p in str(iso).split("-"))
+        return f"{d} {_MONTHS[m - 1]} {y}"
+    except (ValueError, IndexError):
+        return clean(iso)
+
+
+def short_date(iso: str | None) -> str:
+    """'2026-11-30' -> '30 Nov 2026'; empty for missing values."""
+    if not iso:
+        return ""
+    full = long_date(iso)
+    parts = full.split(" ")
+    if len(parts) == 3 and parts[1] in _MONTHS:
+        return f"{parts[0]} {parts[1][:3]} {parts[2]}"
+    return full
+
+
+def finding(totals: dict) -> tuple[str, str]:
+    """The report's headline finding, split into (hero number, rest of the sentence)."""
+    return pct(totals["preventable_share_mrr"]), "of lost MRR was preventable or possibly preventable"
+
+
+def verdict_label(key: str) -> str:
+    """Long-form verdict used on certificates and stamps."""
+    return {
+        "preventable": "Preventable",
+        "possibly": "Possibly preventable",
+        "not_preventable": "Not preventable",
+        "unknown": "Undetermined",
+    }.get(key, key)

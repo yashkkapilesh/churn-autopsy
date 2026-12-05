@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+- New visual design across every surface: an official death certificate on green security paper with a guilloche border and a red coroner's stamp. The HTML report leads with the finding and a ruled register of deaths by lost MRR, supports dark mode and narrow screens, and shows certificates as responsive HTML.
+- SVG certificates and the 1200x630 share card embed Schibsted Grotesk (OFL) and measure every string so nothing overflows.
+- The web viewer opens with the bundled example loaded and shares the report's styles; it is built by `scripts/build_web.py`.
+- Terminal summary: one bold finding line, aligned 80-column table, colour only on a terminal and never with `NO_COLOR`.
+
 ## [0.1.0] - 2026-12-05
 
 ### Added
